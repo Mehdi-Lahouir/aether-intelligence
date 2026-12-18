@@ -88,6 +88,7 @@ def process(job_id):
     job = claim(job_id)
     if not job:
         return
+    log.info("event=ingest_start job=%s", job_id)
     try:
         data = objects.load(job.object_key)
         if hashlib.sha256(data).hexdigest() != job.sha256:
@@ -96,7 +97,9 @@ def process(job_id):
                                 input=data, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
                                 timeout=25, check=True, env={"OPENBLAS_NUM_THREADS":"1"})
         finish(job, json.loads(parsed.stdout))
+        log.info("event=ingest_finish job=%s", job_id)
     except (subprocess.SubprocessError, json.JSONDecodeError):
+        log.warning("event=invalid_document job=%s", job_id)
         fail(job, "invalid_document")
     except Exception as exc:
         log.warning("job=%s failure=%s", job_id, type(exc).__name__)
@@ -135,6 +138,7 @@ def run(relay):
 
 if __name__ == "__main__":
     logging.basicConfig(level=logging.WARNING)
+    log.setLevel(logging.INFO)
     while True:
         try:
             run("relay" in sys.argv)

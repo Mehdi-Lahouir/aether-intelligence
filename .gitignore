@@ -31,3 +31,11 @@ test-results/
 *.dump
 .DS_Store
 Thumbs.db
+
+# Local infrastructure and recovery artifacts
+.terraform/
+*.tfstate*
+*.tfvars
+*.tfplan
+*.kubeconfig
+crash.log

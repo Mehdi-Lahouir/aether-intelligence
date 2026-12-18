@@ -2,12 +2,13 @@
 
 Enterprise document search, cited answers and collaborative research across private workspaces.
 
-**M7 · Evaluation and security** — Development, migrations, tests and builds run in Docker Compose. No host language runtimes or package managers required.
+**M8 · Local staging and operations** — Development, migrations, tests and builds run in Docker Compose. No host language runtimes or package managers required.
 
 - [Product requirements and delivery plan](docs/product.md)
 - [Architecture, security and decisions](docs/architecture.md)
 - [Database design](docs/database.md)
 - [API contracts](docs/api.md)
+- [Local deployment, dashboards, backups and rollback](docs/deployment.md)
 
 ## Local development
 

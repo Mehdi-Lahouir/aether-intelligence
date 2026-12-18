@@ -1,0 +1,16 @@
+groups:
+  - name: aether
+    rules:
+      - alert: DependencyUnavailable
+        expr: up{job="aether"} == 0 or aether_ready == 0
+        for: 30s
+      - alert: QueueDelayed
+        expr: aether_pending_seconds > 120
+        for: 30s
+      - alert: DeadLetters
+        expr: aether_dead_letters > 0
+      - alert: InferenceFailures
+        expr: increase(aether_model_calls_total{result="error"}[5m]) > 0
+      - alert: SlowAPI
+        expr: histogram_quantile(0.95, sum by (le) (rate(aether_http_seconds_bucket{route!~"/api/v1/health/.*"}[5m]))) > 2
+        for: 2m

@@ -13,6 +13,15 @@ jobs:
           for key in WORKER_PASSWORD MINIO_ROOT_PASSWORD RABBITMQ_DEFAULT_PASS; do
             echo "$key=$(cat /proc/sys/kernel/random/uuid)" >> "$GITHUB_ENV"
           done
+      - name: Validate local deployment configuration
+        run: |
+          export GRAFANA_PASSWORD="$(cat /proc/sys/kernel/random/uuid)"
+          docker compose -f compose.yaml -f compose.ops.yaml -f compose.backup.yaml -f compose.stage.yaml config --quiet
+          tf() { docker compose -f compose.yaml -f compose.stage.yaml run --rm --no-deps -T tf "$@"; }
+          tf fmt -check
+          tf init -backend=false -lockfile=readonly
+          tf validate
+          docker run --rm -v "$PWD/ops:/etc/prometheus:ro" --entrypoint promtool prom/prometheus:v3.4.1 check config /etc/prometheus/prometheus.yml
       - run: docker compose run --build --rm tests
       - if: always()
-        run: docker compose down -v
+        run: docker compose -f compose.yaml -f compose.stage.yaml down -v

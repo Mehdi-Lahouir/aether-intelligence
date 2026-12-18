@@ -1,4 +1,9 @@
 import logging
+import os
+from contextlib import asynccontextmanager
+
+from prometheus_client import start_http_server
+from telemetry import observe
 
 
 from fastapi import FastAPI, Request, Response
@@ -17,7 +22,18 @@ from documents import router as documents_router
 from organizations import router
 from workspace import router as workspace_router
 
-app = FastAPI(title="Aether Intelligence", swagger_ui_init_oauth={
+@asynccontextmanager
+async def lifespan(app):
+    server = start_http_server(9100)[0] if os.getenv("ENABLE_METRICS") == "1" else None
+    try:
+        yield
+    finally:
+        if server:
+            server.shutdown()
+            server.server_close()
+
+
+app = FastAPI(title="Aether Intelligence", lifespan=lifespan, swagger_ui_init_oauth={
     "clientId": "aether-web",
     "usePkceWithAuthorizationCodeGrant": True,
     "scopes": "openid email",
@@ -41,6 +57,9 @@ async def bound_multipart(request: Request, call_next):
         if int(size) > LIMIT + 65536:
             return JSONResponse({"detail":"Multipart request too large"}, status_code=413)
     return await call_next(request)
+
+
+app.middleware("http")(observe)
 
 
 @app.get("/api/v1/health/live")

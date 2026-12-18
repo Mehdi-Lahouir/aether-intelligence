@@ -1,0 +1,82 @@
+# Private workload template for an existing managed Kubernetes cluster.
+# Supply registry digests and an api-env Secret before any real deployment.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: aether-api
+spec:
+  replicas: 2
+  selector:
+    matchLabels: {app: aether-api}
+  template:
+    metadata:
+      labels: {app: aether-api}
+    spec:
+      automountServiceAccountToken: false
+      containers:
+        - name: api
+          image: registry.invalid/aether-api:replace-me
+          envFrom:
+            - secretRef: {name: api-env}
+          ports:
+            - containerPort: 8000
+          readinessProbe:
+            httpGet: {path: /api/v1/health/ready, port: 8000}
+          livenessProbe:
+            httpGet: {path: /api/v1/health/live, port: 8000}
+          resources:
+            requests: {cpu: 100m, memory: 128Mi}
+            limits: {cpu: "1", memory: 512Mi}
+          securityContext:
+            runAsNonRoot: true
+            allowPrivilegeEscalation: false
+            capabilities: {drop: ["ALL"]}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: api
+spec:
+  type: ClusterIP
+  selector: {app: aether-api}
+  ports:
+    - {port: 8000, targetPort: 8000}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: aether-web
+spec:
+  replicas: 2
+  selector:
+    matchLabels: {app: aether-web}
+  template:
+    metadata:
+      labels: {app: aether-web}
+    spec:
+      automountServiceAccountToken: false
+      containers:
+        - name: web
+          image: registry.invalid/aether-web:replace-me
+          ports:
+            - containerPort: 4200
+          readinessProbe:
+            httpGet: {path: /api/v1/health/ready, port: 4200}
+          resources:
+            requests: {cpu: 50m, memory: 64Mi}
+            limits: {cpu: 500m, memory: 128Mi}
+          securityContext:
+            runAsUser: 1000
+            runAsNonRoot: true
+            allowPrivilegeEscalation: false
+            capabilities: {drop: ["ALL"]}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: web
+spec:
+  type: ClusterIP
+  selector: {app: aether-web}
+  ports:
+    - {port: 80, targetPort: 4200}

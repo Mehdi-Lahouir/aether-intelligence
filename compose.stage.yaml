@@ -1,0 +1,38 @@
+services:
+  cluster:
+    image: rancher/k3s:v1.32.5-k3s1
+    privileged: true
+    command:
+      - server
+      - --disable=traefik,servicelb,metrics-server,local-storage,coredns
+      - --disable-network-policy
+      - --tls-san=cluster
+      - --write-kubeconfig=/auth/local.kubeconfig
+    tmpfs:
+      - /run
+      - /var/run
+    volumes:
+      - k3s:/var/lib/rancher/k3s
+      - auth:/auth
+    hostname: aether-stage
+    healthcheck:
+      test: ["CMD", "kubectl", "--kubeconfig=/auth/local.kubeconfig", "get", "--raw=/readyz"]
+      interval: 5s
+      timeout: 5s
+      retries: 36
+
+  tf:
+    image: hashicorp/terraform:1.12.2
+    working_dir: /work
+    volumes:
+      - ./ops/terraform:/work
+      - auth:/auth:ro
+      - state:/state
+    environment:
+      TF_DATA_DIR: /state/data
+
+    profiles: [tools]
+volumes:
+  k3s:
+  auth:
+  state:

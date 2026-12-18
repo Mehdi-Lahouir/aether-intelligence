@@ -5,6 +5,7 @@ import os
 import re
 
 import urllib3
+from telemetry import model_call
 
 http = urllib3.PoolManager()
 
@@ -26,6 +27,11 @@ class ModelUnavailable(Exception):
 
 
 def post(url, payload, timeout, token=None):
+    with model_call("embed" if "input" in payload else "selector"):
+        return send(url, payload, timeout, token)
+
+
+def send(url, payload, timeout, token):
     headers = {"Content-Type": "application/json"}
     if token:
         headers["Authorization"] = "Bearer " + token

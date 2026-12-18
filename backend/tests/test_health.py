@@ -34,3 +34,15 @@ def test_runtime_role_cannot_bypass_isolation():
             "SELECT rolname, rolsuper, rolbypassrls FROM pg_roles WHERE rolname = current_user"
         )).one()
         assert tuple(role) == ("aether_app", False, False)
+
+
+def test_trace_id_is_unique_and_route_is_bounded(caplog):
+    import logging
+    from uuid import UUID
+
+    with caplog.at_level(logging.INFO, logger="uvicorn.error"):
+        first = client.get("/private-string?key=private-value")
+        second = client.get("/api/v1/health/live")
+    assert UUID(first.headers["x-trace-id"]) != UUID(second.headers["x-trace-id"])
+    assert first.headers["x-trace-id"] in caplog.text
+    assert "private-string" not in caplog.text and "private-value" not in caplog.text

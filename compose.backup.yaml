@@ -1,0 +1,62 @@
+services:
+  backup:
+    build:
+      context: ./ops
+      dockerfile: Recovery.Dockerfile
+      additional_contexts:
+        runtime: service:api
+    environment:
+      PGHOST: db
+      PGUSER: aether
+      PGDATABASE: aether
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD}
+    command: ["daily"]
+    restart: unless-stopped
+    volumes:
+      - snapshots:/snapshots
+  drill-db:
+    profiles: [drill]
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_DB: aether
+      POSTGRES_USER: aether
+      POSTGRES_PASSWORD: ${DRILL_PASSWORD:-}
+    tmpfs:
+      - /var/lib/postgresql/data
+    networks: [drill]
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "aether", "-h", "127.0.0.1"]
+      interval: 3s
+      retries: 30
+  drill-storage:
+    profiles: [drill]
+    image: bitnamilegacy/minio@sha256:451fe6858cb770cc9d0e77ba811ce287420f781c7c1b806a386f6896471a349c
+    environment:
+      MINIO_ROOT_USER: aether
+      MINIO_ROOT_PASSWORD: ${DRILL_PASSWORD:-}
+    tmpfs:
+      - /bitnami/minio/data:mode=1777
+    networks: [drill]
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:9000/minio/health/ready"]
+      interval: 3s
+      retries: 30
+  restore:
+    image: ${COMPOSE_PROJECT_NAME}-backup
+    profiles: [drill]
+    command: ["restore"]
+    environment:
+      PGHOST: drill-db
+      PGUSER: aether
+      PGDATABASE: aether
+      PGPASSWORD: ${DRILL_PASSWORD:-}
+      MINIO_ROOT_PASSWORD: ${DRILL_PASSWORD:-}
+    networks: [drill]
+    volumes:
+      - snapshots:/snapshots:ro
+volumes:
+  snapshots:
+networks:
+  drill:
+    internal: true

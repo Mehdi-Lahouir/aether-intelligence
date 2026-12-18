@@ -11,6 +11,7 @@ from sqlalchemy import text
 from urllib3.exceptions import HTTPError
 
 import objects
+from telemetry import span
 from access import DB
 from workspace import check
 
@@ -103,6 +104,7 @@ def submit(db, t, w, key, file=None, title=None, doc=None, version=None):
         VALUES (:j,:t,:w,:d,:v,actor(),:op,:key,:fp)
     """), p)
     db.execute(text(f"UPDATE documents SET requested_id=:j WHERE {WHERE} AND id=:d"), p)
+    span("ingestion_submitted", job_id=str(p["j"]))
     return {"document_id":p["d"], "version_id":p["v"], "ingestion_id":p["j"]}
 
 
