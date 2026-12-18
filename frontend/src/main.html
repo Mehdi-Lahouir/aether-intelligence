@@ -101,11 +101,11 @@
       } @else if(page==='Search'){
         <section class="panel"><h1>Search documents</h1>
           <form class="input" (ngSubmit)="submit()"><ico name="Search"/><input name="query" placeholder="Find a passage" [(ngModel)]="text" maxlength="450"/>
-            <select name="mode" aria-label="Search method" [(ngModel)]="searchMode"><option value="hybrid">Hybrid</option><option value="keyword">Keyword</option><option value="vector">Vector</option></select>
+            <select name="mode" aria-label="Search method" [(ngModel)]="searchMode"><option value="hybrid">Hybrid</option><option value="keyword">Keyword</option><option value="vector">Vector</option><option value="multilingual">Multilingual</option></select>
             <button class="send" [disabled]="busy||!text.trim()" aria-label="Run search"><ico name="ArrowRight"/></button></form>
           @if(searched&&!busy){<small>{{results.length}} passages</small>}
           @for(s of results; track s.chunk_id){
-            <button class="hit" (click)="inspect(s)"><strong><ico name="FileText"/>{{s.title}} · {{location(s)}}</strong><p>{{s.text}}</p></button>
+            <button class="hit" (click)="inspect(s)"><strong><ico name="FileText"/>{{s.title}} · {{location(s)}}</strong><p dir="auto">{{s.text}}</p></button>
           }
           @if(searched&&!results.length&&!busy){<div class="placeholder">No matching passages.</div>}
         </section>
@@ -119,14 +119,16 @@
           } @else {
             <div class="messages" aria-live="polite">
               @for(m of messages;track m.id){
-                @if(m.role==='user'){<div class="question">{{m.body}}</div>}
+                @if(m.role==='user'){<div class="question" dir="auto">{{m.body}}</div>}
                 @else{<article><brand/>
                   @if(m.redacted){<p class="muted">This answer is hidden because access to its sources changed.</p>}
                   @else{
+                    @if(m.provider==='qwen-explain'){<small class="ml-2">AI explanation</small>}
+                    @else if(m.citations.length&&m.provider!=='research'){<small class="ml-2">Source quote</small>}
                     @for(line of m.body.split('\n');track $index){
                       @if(m.provider==='research'&&line.startsWith('## ')){<h3>{{line.slice(3)}}</h3>}
                       @else if(m.provider==='research'&&line.startsWith('> ')){<blockquote>{{line.slice(2)}}</blockquote>}
-                      @else if(line){<p>{{line}}</p>}
+                      @else if(line){<p dir="auto">{{line}}</p>}
                     }
                     <div class="flex gap-2 flex-wrap">@for(ref of m.citations;track ref.chunk_id){
                       <button class="chip" (click)="inspect(ref)"><ico name="FileText"/>{{m.provider==='research'?'['+($index+1)+'] ':''}}{{ref.title}} · {{location(ref)}}</button>
@@ -134,17 +136,26 @@
                   }
                 </article>}
               }
-              @if(pending){<div class="question">{{pending}}</div><article><brand/><p>{{partial||'Looking through your sources…'}}</p></article>}
+              @if(pending){<div class="question" dir="auto">{{pending}}</div><article><brand/><p dir="auto">{{partial||'Looking through your sources…'}}</p></article>}
               @if(activeRun){<div class="note"><ico name="LoaderCircle" class="animate-spin"/>Research in progress · {{run?.stage}}</div>}
               @if(run?.status==='failed'){<p class="error">Research stopped · {{run?.error_code}}</p>}
             </div>
           }
           <div class="bottom">
             <form class="composer" (ngSubmit)="submit()">
-              <textarea aria-label="Question" name="question" [(ngModel)]="text" [placeholder]="research?'Compare annual leave across these policies…':'Ask about your documents…'" maxlength="450" (keydown.enter)="enter($event)"></textarea>
+              <textarea dir="auto" aria-label="Question" name="question" [(ngModel)]="text" [placeholder]="research?'Compare annual leave across these policies…':'Ask about your documents…'" maxlength="450" (keydown.enter)="enter($event)"></textarea>
               <div class="flex items-center gap-2">
                 <button type="button" class="quiet min-w-0" (click)="open('sources')"><ico name="Layers"/><span class="truncate">{{chosen.length===1?chosen[0].title:chosen.length?chosen.length+' sources':'All sources'}}</span><ico name="ChevronDown"/></button>
                 <span class="ml-auto"></span>
+                @if(!research){
+                  <select class="answer-style" name="answerStyle" aria-label="Answer style and language" [(ngModel)]="answerStyle" [disabled]="busy">
+                    <option value="quote">Source quote</option>
+                    <option value="auto">Explain · Auto</option>
+                    <option value="en">Explain · English</option>
+                    <option value="fr">Expliquer · Français</option>
+                    <option value="ar">شرح · العربية</option>
+                  </select>
+                }
                 <button type="submit" [class]="research?'primary':'send'" [disabled]="!text.trim()||busy||activeRun" aria-label="Send">{{research?'Run research':''}}<ico [name]="busy?'LoaderCircle':'ArrowUp'"/></button>
               </div>
             </form>
@@ -225,7 +236,7 @@
         }
         @case('passage'){
           <h2 id="modalTitle">{{source!.title}}</h2><small>{{location(source!)}}</small>
-          <blockquote>{{source!.text}}</blockquote><small>Version {{source!.version_id}}</small>
+          <blockquote dir="auto">{{source!.text}}</blockquote><small>Version {{source!.version_id}}</small>
         }
       }
       @if(dialog==='organization'||dialog==='workspace'){

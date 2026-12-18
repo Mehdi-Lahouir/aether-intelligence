@@ -9,4 +9,4 @@ if sys.argv[1] == "secret":
                           stringData={k:os.environ[k] for k in keys.split()})))
 else:
     print(json.dumps({host:socket.gethostbyname(host) for host in
-                      "db storage cache embed chat keycloak".split()}))
+                      "db storage cache embed chat keycloak multilingual writer".split()}))

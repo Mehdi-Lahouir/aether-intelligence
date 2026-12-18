@@ -26,7 +26,7 @@ class Search(BaseModel):
     query: str = Field(min_length=1, max_length=450, pattern=r"^[^\x00]+$")
     limit: int = Field(default=5, ge=1, le=20)
     filters: Filters = Field(default_factory=Filters)
-    mode: Literal["vector","keyword","hybrid"] = "hybrid"
+    mode: Literal["vector","keyword","hybrid","multilingual"] = "hybrid"
     contextual: bool = True
     rerank: bool = True
     rewrite: bool = True
@@ -94,8 +94,9 @@ def retrieve(db, p, body):
             if method == "vector":
                 item["similarity"] = max(item.get("similarity",-1),row.metric)
 
-    for query in variants(body):
-        if body.mode != "vector":
+    multilingual = body.mode == "multilingual"
+    for query in ([body.query] if multilingual else variants(body)):
+        if body.mode in ("hybrid","keyword"):
             tokens = terms(query) or re.findall(r"[^\W_]+", query)[:16]
             if tokens:
                 ts = "to_tsquery('english',:q)"
@@ -107,14 +108,15 @@ def retrieve(db, p, body):
                 add(db.execute(text(sql), dict(params,q=" | ".join(tokens))).mappings(),"keyword")
         if body.mode != "keyword" and not fallback:
             try:
-                vector = providers.embed(query)
+                vector = providers.embed(query, prefix="query: ") if multilingual else providers.embed(query)
             except providers.ModelUnavailable:
-                if body.mode == "vector":
+                if body.mode != "hybrid":
                     raise HTTPException(503,"Embedding provider unavailable") from None
                 fallback = True
                 continue
-            sql = base.replace("FROM chunks",",1-(c.embedding <=> CAST(:v AS vector)) AS metric FROM chunks")
-            sql += " AND c.embedding IS NOT NULL ORDER BY metric DESC,c.id LIMIT 40"
+            column = "multilingual" if multilingual else "embedding"
+            sql = base.replace("FROM chunks",f",1-(c.{column} <=> CAST(:v AS vector)) AS metric FROM chunks")
+            sql += f" AND c.{column} IS NOT NULL ORDER BY metric DESC,c.id LIMIT 40"
             add(db.execute(text(sql), dict(params,v=json.dumps(vector))).mappings(),"vector")
 
     wanted = set(terms(body.query))
@@ -122,7 +124,7 @@ def retrieve(db, p, body):
         hit.pop("metric")
         words = set(terms(hit["text"]))
         overlap = len(words & wanted) / max(1,len(wanted))
-        if body.rerank:
+        if body.rerank and not multilingual:
             hit["score"] *= 1 + overlap + 0.3*max(0,hit.get("similarity",0))
     ranked = sorted(hits.values(),key=lambda x:-x["score"])[:body.limit]
     # Embedding calls can outlive a permission grant or active version.

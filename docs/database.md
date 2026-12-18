@@ -73,3 +73,9 @@ Migration 0006 stores embeddings and English full-text data on chunks. The index
 ## M5 implementation
 
 Migration 0007 adds research_runs with a composite reference to the thread and the result message. A scoped uniqueness constraint protects request replays. The next_research function returns only a pending run identifier and its principal under a row lock. After the claim the application role sets the transaction-local actor. All content reads use the same row policies as interactive search. The worker rechecks active versions, membership and evidence at every stage. History checks all supporting passages on subsequent reads.
+
+## M9 multilingual search
+
+Migration 0008 adds chunks.multilingual vector(384) and a partial index for rows awaiting E5 embeddings. The existing embedding column retains MiniLM vectors. Each search compares vectors from the same model. Separate indexing loops claim active chunks with SKIP LOCKED. The document list reports both embedded_count and multilingual_count. Rolling back 0008 removes only the E5 vectors and their index. Stop the new indexer and restore the preceding application revision before downgrading.
+
+Generated explanations use the existing private messages table. The provider value qwen-explain distinguishes generated answers from direct quotes. The candidate and citation IDs follow the same access checks on generation and redaction on history reads.

@@ -20,6 +20,7 @@ class App {
   docs:DocumentItem[]=[]; selected:string[]=[]; currentDoc?:DocumentItem;
   threads:Thread[]=[]; current?:Thread; messages:Message[]=[]; run?:Run; partial=''; pending='';
   results:Source[]=[]; searched=false; source?:Source; searchMode='hybrid';
+  answerStyle='quote';
   visibility='restricted'; userIds=''; inviteRole='reader';
   versions:{id:string;format:string;number:number;size_bytes:number;created_at:string}[]=[];
   file?:File; uploadKey=''; poll=0; later?:ReturnType<typeof setTimeout>;
@@ -120,7 +121,7 @@ class App {
   }
   status(d:DocumentItem){
     if(d.status==='failed')return 'Failed';
-    if(d.status==='ready')return d.chunk_count===d.embedded_count?'Ready':'Indexing';
+    if(d.status==='ready')return d.chunk_count===d.embedded_count&&d.chunk_count===d.multilingual_count?'Ready':'Indexing';
     return d.status==='running'?'Processing':'Queued';
   }
   pick(event:Event){
@@ -212,7 +213,8 @@ class App {
     }else{
       this.text='';this.pending=q;this.scroll();
       try{
-        await this.api.answer(this.threadUrl+'/messages',{question:q,filters},chunk=>{this.partial+=chunk;this.scroll()});
+        const style=this.answerStyle==='quote'?{mode:'quote'}:{mode:'explain',language:this.answerStyle};
+        await this.api.answer(this.threadUrl+'/messages',{question:q,filters,...style},chunk=>{this.partial+=chunk;this.scroll()});
         await this.history();
       }catch(e){this.text=q;throw e}finally{this.pending='';this.partial=''}
     }

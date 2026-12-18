@@ -27,7 +27,8 @@ class ModelUnavailable(Exception):
 
 
 def post(url, payload, timeout, token=None):
-    with model_call("embed" if "input" in payload else "selector"):
+    with model_call("writer" if payload.get("model")=="writer" else
+                    "embed" if "input" in payload else "selector"):
         return send(url, payload, timeout, token)
 
 
@@ -46,12 +47,13 @@ def send(url, payload, timeout, token):
         raise ModelUnavailable("Model request failed") from exc
 
 
-def embed(value):
+def embed(value, *, prefix=""):
     # Bound even long UTF-8 sequences, pooling windows for longer passages.
     vectors = []
+    service = "multilingual" if prefix else "embed"
     for pos in range(0, len(value), 460):
-        result = post("http://embed:8080/v1/embeddings",
-                      {"input": value[pos:pos+460], "model":"embed"}, 10)
+        result = post(f"http://{service}:8080/v1/embeddings",
+                      {"input": prefix+value[pos:pos+460], "model":service}, 10)
         try:
             v = result["data"][0]["embedding"]
             if len(v) != 384 or not all(math.isfinite(x) for x in v):

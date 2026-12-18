@@ -65,6 +65,18 @@ try{
   await page.locator('.space strong',{hasText:'People'}).waitFor();
   console.log('Registration, email verification, login and workspace switching passed');
   await upload('Policy A',20);
+  await button('New chat').click();
+  const style=page.getByLabel('Answer style and language');
+  await style.selectOption('fr');
+  await page.getByLabel('Question',{exact:true}).fill('Combien de jours de congé annuel ai-je ?');
+  await button('Send').click();
+  await page.getByText('AI explanation',{exact:true}).waitFor({timeout:60000});
+  await page.locator('article p').filter({hasText:/20 jours/}).waitFor();
+  await page.locator('.chip').first().click();
+  await dialog.locator('blockquote').filter({hasText:'Annual leave is 20 days.'}).waitFor();
+  await button('Close').click();
+  await style.selectOption('quote');
+  console.log('French explanation with English source passed');
   await upload('Policy B',25);
   await screenshot('library.png');
   await button('New chat').click();

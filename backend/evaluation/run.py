@@ -85,7 +85,7 @@ def seed(owner, reader, uid, files):
     return path, sources
 
 
-def ask(user, path, question):
+def ask(user, path, question, **options):
     tid = post(user,path+"/threads",title="Evaluation")["thread_id"]
     url = path+"/threads/"+tid+"/messages"
     tokens = Counter()
@@ -102,7 +102,7 @@ def ask(user, path, question):
 
     with patch.object(providers,"post",counted):
         start = time.perf_counter()
-        response = user.post(url,json={"question":question}).raise_for_status()
+        response = user.post(url,json={"question":question,**options}).raise_for_status()
         ms = round(1000*(time.perf_counter()-start),2)
     events = [json.loads(s[6:]) for s in response.text.splitlines() if s.startswith("data: ")]
     refs = [e for e in events if "chunk_id" in e]
@@ -112,7 +112,8 @@ def ask(user, path, question):
     for ref in refs:
         source = user.get(path+"/chunks/"+ref["chunk_id"]).raise_for_status().json()
         assert all(source[k]==v for k,v in ref.items())
-        assert answer == source["text"]
+        if options.get("mode") != "explain" or events[-1]["provider"]!="qwen-explain":
+            assert answer == source["text"]
     return dict(answer=answer,provider=events[-1]["provider"],ms=ms,tokens=dict(tokens),
                 citation=refs[0]["chunk_id"] if refs else None), url
 
@@ -172,7 +173,7 @@ def run(owner, reader, outsider, uid):
     cpu = next(s.split(":")[1].strip() for s in Path("/proc/cpuinfo").read_text().splitlines()
                if s.startswith("model name"))
     hashes = {str(f):hashlib.sha256(f.read_bytes()).hexdigest() for f in
-              [CORPUS,Path("chat.py"),Path("providers.py"),Path("retrieval.py")]}
+              [CORPUS,Path("chat.py"),Path("answers.py"),Path("providers.py"),Path("retrieval.py")]}
     report = dict(utc=datetime.now(timezone.utc).isoformat(),cpu=cpu,cpus=os.cpu_count(),
                   memory=Path("/proc/meminfo").read_text().splitlines()[0],models=MODELS,
                   hashes=hashes,configs=MODES,bytes={k:len(v) for k,v in files.items()},
@@ -182,7 +183,7 @@ def run(owner, reader, outsider, uid):
     print("Passed isolation and citation checks")
 
 
-if __name__=="__main__":
+def evaluate(suite):
     key = rsa.generate_private_key(public_exponent=65537,key_size=2048)
     auth.keys.get_signing_key_from_jwt = lambda token: SimpleNamespace(key=key.public_key())
     server = uvicorn.Server(uvicorn.Config(app,host="127.0.0.1",port=8081,log_level="error"))
@@ -194,7 +195,11 @@ if __name__=="__main__":
     uid = str(uuid4())
     try:
         with client(key,uuid4()) as owner, client(key,uid) as reader, client(key,uuid4()) as outsider:
-            run(owner,reader,outsider,uid)
+            suite(owner,reader,outsider,uid)
     finally:
         server.should_exit = True
         thread.join(5)
+
+
+if __name__=="__main__":
+    evaluate(run)

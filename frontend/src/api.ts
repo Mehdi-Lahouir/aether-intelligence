@@ -3,7 +3,7 @@ import Keycloak from 'keycloak-js';
 export type Item = {id:string;name:string;role:string};
 export type DocumentItem = {
   id:string;title:string;owner_id:string;visibility:string;active_id:string|null;
-  requested_id:string;status?:string;chunk_count?:number;embedded_count?:number;
+  requested_id:string;status?:string;chunk_count?:number;embedded_count?:number;multilingual_count?:number;
 };
 export type Thread = {id:string;title:string;created_at:string};
 export type Source = {

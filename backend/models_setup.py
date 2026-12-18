@@ -7,6 +7,10 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 MODELS = {
+    "multilingual": ("keisuke-miyako/multilingual-e5-small-gguf-q8_0/resolve/e1da94460f223e3204e75dfe51350e5491c879d4/multilingual-e5-small-Q8_0.gguf",
+                     "0d5a5a0b0ad84faad6357a6145e769b0661f0efbf53acf74598afc34dab454f4"),
+    "writer": ("Qwen/Qwen2.5-1.5B-Instruct-GGUF/resolve/91cad51170dc346986eccefdc2dd33a9da36ead9/qwen2.5-1.5b-instruct-q4_k_m.gguf",
+               "6a1a2eb6d15622bf3c96857206351ba97e1af16c30d7a74ee38970e434e9407e"),
     "embed": ("second-state/All-MiniLM-L6-v2-Embedding-GGUF/resolve/544f204f2eaa2d71361ffc74d6df7170285b286a/all-MiniLM-L6-v2-ggml-model-f16.gguf",
               "797b70c4edf85907fe0a49eb85811256f65fa0f7bf52166b147fd16be2be4662"),
     "selector": ("bartowski/SmolLM2-135M-Instruct-GGUF/resolve/09816acd5d99df7be770d85ea30822623dab342c/SmolLM2-135M-Instruct-Q4_K_M.gguf",
@@ -21,7 +25,7 @@ def valid(path, sha):
         return hashlib.file_digest(f, "sha256").hexdigest() == sha
 
 
-SIZES = {"embed": 45949216, "selector": 105454432}
+SIZES = {"multilingual": 131953504, "embed": 45949216, "selector": 105454432, "writer": 1117320736}
 BLOCK = 2**21
 
 

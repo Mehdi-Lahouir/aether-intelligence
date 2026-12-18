@@ -132,7 +132,9 @@ def documents(tenant_id: UUID, workspace_id: UUID, db: DB, cursor: UUID | None =
           (SELECT status FROM ingestions WHERE ingestions.id=documents.requested_id) AS status,
           (SELECT chunk_count FROM ingestions WHERE ingestions.id=documents.requested_id) AS chunk_count,
           (SELECT count(*) FROM chunks WHERE ingestion_id=documents.requested_id
-           AND embedding IS NOT NULL) AS embedded_count
+           AND embedding IS NOT NULL) AS embedded_count,
+          (SELECT count(*) FROM chunks WHERE ingestion_id=documents.requested_id
+           AND multilingual IS NOT NULL) AS multilingual_count
         FROM documents
         WHERE {WHERE} AND id>:cursor ORDER BY id LIMIT 51
     """), {**p, "cursor":cursor or UUID(int=0)}).mappings().all()

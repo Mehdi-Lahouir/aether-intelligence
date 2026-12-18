@@ -8,6 +8,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy import text
 
 import providers
+import answers
 from access import DB
 from retrieval import PREFIX, Filters, Search, retrieve, sources, terms
 from workspace import check
@@ -20,7 +21,6 @@ class ThreadTitle(BaseModel):
 
 
 router = APIRouter(prefix=PREFIX+"/threads", tags=["Chat"])
-EMPTY = "I couldn't find enough evidence in the accessible documents."
 
 
 class Question(BaseModel):
@@ -28,6 +28,8 @@ class Question(BaseModel):
     question: str = Field(min_length=1,max_length=450,pattern=r"^[^\x00]+$")
     filters: Filters = Field(default_factory=Filters)
     provider: Literal["local","hosted"] = "local"
+    mode: Literal["quote","explain"] = "quote"
+    language: Literal["auto","en","fr","ar"] = "auto"
 
 
 def thread(db, t, w, tid):
@@ -101,6 +103,40 @@ def choose(question, rows, tenant, hosted):
     return None, "none"
 
 
+def respond(body, rows, tenant, lang):
+    if not rows:
+        return None, "none", None
+    if body.provider == "hosted":
+        picked, provider = choose(body.question,rows,tenant,True)
+        return picked, provider, None
+    # A clear MiniLM lead can return a verbatim quote without generation.
+    if body.mode == "quote":
+        first = rows[0].get("similarity",0)
+        second = rows[1].get("similarity",0) if len(rows)>1 else 0
+        if first >= .65 and first-second >= .08:
+            return rows[0], "vector", None
+    try:
+        index = answers.select(body.question,rows)
+    except providers.ModelUnavailable:
+        words = set(terms(body.question))
+        for row in rows:
+            if words and words.issubset(terms(row["text"])):
+                return row, "exact-match", None
+        return None, "none", None
+    if not index:
+        return None, "none", None
+    picked = rows[index-1]
+    if body.mode == "explain":
+        try:
+            answer = answers.explain(body.question,picked["text"],lang)
+            if not answer:
+                return None, "none", None
+            return picked, "qwen-explain", answer
+        except providers.ModelUnavailable:
+            pass
+    return picked, "qwen-quote", None
+
+
 def events(answer, references, mid, provider):
     def event(kind,data):
         return f"event: {kind}\ndata: {json.dumps(data,default=str)}\n\n"
@@ -118,22 +154,24 @@ def ask(tenant_id: UUID, workspace_id: UUID, tid: UUID, body: Question, db: DB):
     hosted = body.provider == "hosted"
     if hosted and not providers.hosted_allowed(tenant_id):
         raise HTTPException(403,"Hosted inference disabled for this tenant")
-    search = Search(query=body.question,limit=5,filters=body.filters)
+    if hosted and body.mode == "explain":
+        raise HTTPException(422,"Explanations require the local provider")
+    lang = answers.language(body.question) if body.language=="auto" else body.language
+    multilingual = body.mode == "explain"
+    search = Search(query=body.question,limit=5,filters=body.filters,
+                    mode="multilingual" if multilingual else "hybrid")
     found = retrieve(db,p,search)["items"]
-    wanted = set(terms(body.question))
-    candidates = [r for r in found if providers.usable_evidence(r["text"]) and (
-                  r.get("similarity",0)>=0.42 or
-                  (wanted and len(wanted & set(terms(r["text"]))) >= len(wanted)/2))][:3]
+    candidates = answers.candidates(body.question,found,multilingual)
     ids = [r["chunk_id"] for r in candidates]
     current = sources(db,p,ids,active=True)
     if len(current)!=len(ids):
         raise HTTPException(409,"Sources changed. Retry the question.")
-    picked, provider = choose(body.question,[current[i] for i in ids],tenant_id,hosted)
+    picked, provider, generated = respond(body,candidates,tenant_id,lang)
     latest = sources(db,p,ids,active=True)
     if len(latest)!=len(ids):
         raise HTTPException(409,"Sources changed. Retry the question.")
     cited = [picked["chunk_id"]] if picked else []
-    answer = latest[cited[0]]["text"] if cited else EMPTY
+    answer = (generated or latest[cited[0]]["text"]) if cited else answers.EMPTY[lang]
     mid = uuid4()
     db.execute(text("""
         INSERT INTO messages(tenant_id,workspace_id,thread_id,id,role,body,evidence,citations,provider)

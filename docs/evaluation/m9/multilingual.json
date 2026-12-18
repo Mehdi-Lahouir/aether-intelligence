@@ -1,0 +1,302 @@
+[
+  {
+    "answer": "You can borrow up to 12 library books.",
+    "provider": "qwen-explain",
+    "ms": 3498.68,
+    "tokens": {
+      "embedding": 12,
+      "completion": 14,
+      "prompt": 214
+    },
+    "citation": "Library",
+    "question": "How many library books can I borrow?",
+    "expected": "Library",
+    "passed": true,
+    "ranking": [
+      "Library",
+      "Directive",
+      "Depot",
+      "Courses"
+    ]
+  },
+  {
+    "answer": "Vous pouvez emprunter jusqu'à 12 livres à la bibliothèque.",
+    "provider": "qwen-explain",
+    "ms": 4556.06,
+    "tokens": {
+      "embedding": 15,
+      "completion": 22,
+      "prompt": 234
+    },
+    "citation": "Library",
+    "question": "Combien de livres puis-je emprunter à la bibliothèque ?",
+    "expected": "Library",
+    "passed": true,
+    "ranking": [
+      "Depot",
+      "Directive",
+      "Courses",
+      "Library"
+    ]
+  },
+  {
+    "answer": "12 كتابا",
+    "provider": "qwen-explain",
+    "ms": 3461.03,
+    "tokens": {
+      "embedding": 11,
+      "completion": 7,
+      "prompt": 230
+    },
+    "citation": "Library",
+    "question": "كم كتابا يمكنني استعارتُه من المكتبة؟",
+    "expected": "Library",
+    "passed": true,
+    "ranking": [
+      "Directive",
+      "Courses",
+      "Depot",
+      "Library"
+    ]
+  },
+  {
+    "answer": "36 parking spaces are at the Lyon depot.",
+    "provider": "qwen-explain",
+    "ms": 2421.78,
+    "tokens": {
+      "embedding": 14,
+      "completion": 13,
+      "prompt": 222
+    },
+    "citation": "Depot",
+    "question": "How many parking spaces are at the Lyon depot?",
+    "expected": "Depot",
+    "passed": true,
+    "ranking": [
+      "Directive",
+      "Depot",
+      "Courses",
+      "Library"
+    ]
+  },
+  {
+    "answer": "Il y a 36 places de stationnement au dépôt de Lyon.",
+    "provider": "qwen-explain",
+    "ms": 4092.18,
+    "tokens": {
+      "embedding": 20,
+      "completion": 19,
+      "prompt": 236
+    },
+    "citation": "Depot",
+    "question": "Combien de places de stationnement y a-t-il au dépôt de Lyon ?",
+    "expected": "Depot",
+    "passed": true,
+    "ranking": [
+      "Depot",
+      "Directive",
+      "Courses",
+      "Library"
+    ]
+  },
+  {
+    "answer": "36 مواقف.",
+    "provider": "qwen-explain",
+    "ms": 2588.2,
+    "tokens": {
+      "embedding": 12,
+      "completion": 9,
+      "prompt": 230
+    },
+    "citation": "Depot",
+    "question": "كم عدد مواقف السيارات في مستودع ليون؟",
+    "expected": "Depot",
+    "passed": true,
+    "ranking": [
+      "Directive",
+      "Depot",
+      "Courses",
+      "Library"
+    ]
+  },
+  {
+    "answer": "The design course lasts 14 hours.",
+    "provider": "qwen-explain",
+    "ms": 2166.71,
+    "tokens": {
+      "embedding": 13,
+      "completion": 12,
+      "prompt": 219
+    },
+    "citation": "Courses",
+    "question": "How many hours does the design course last?",
+    "expected": "Courses",
+    "passed": true,
+    "ranking": [
+      "Depot",
+      "Directive",
+      "Courses",
+      "Library"
+    ]
+  },
+  {
+    "answer": "Le cours de design dure 14 heures.",
+    "provider": "qwen-explain",
+    "ms": 2587.38,
+    "tokens": {
+      "embedding": 14,
+      "completion": 14,
+      "prompt": 227
+    },
+    "citation": "Courses",
+    "question": "Combien d'heures dure le cours de design ?",
+    "expected": "Courses",
+    "passed": true,
+    "ranking": [
+      "Depot",
+      "Directive",
+      "Courses",
+      "Library"
+    ]
+  },
+  {
+    "answer": "14 ساعة",
+    "provider": "qwen-explain",
+    "ms": 2230.9,
+    "tokens": {
+      "embedding": 10,
+      "completion": 6,
+      "prompt": 225
+    },
+    "citation": "Courses",
+    "question": "كم ساعة تستغرق دورة التصميم؟",
+    "expected": "Courses",
+    "passed": true,
+    "ranking": [
+      "Directive",
+      "Courses",
+      "Depot",
+      "Library"
+    ]
+  },
+  {
+    "answer": "I couldn't find enough evidence in the accessible documents.",
+    "provider": "none",
+    "ms": 1951.58,
+    "tokens": {
+      "embedding": 11,
+      "completion": 2,
+      "prompt": 126
+    },
+    "citation": null,
+    "question": "What is the library late fee?",
+    "expected": null,
+    "passed": true,
+    "ranking": [
+      "Directive",
+      "Courses",
+      "Depot",
+      "Library"
+    ]
+  },
+  {
+    "answer": "Les documents accessibles ne contiennent pas assez d'informations pour répondre.",
+    "provider": "none",
+    "ms": 1942.97,
+    "tokens": {
+      "embedding": 15,
+      "completion": 2,
+      "prompt": 133
+    },
+    "citation": null,
+    "question": "Quel est le prix du stationnement au dépôt de Lyon ?",
+    "expected": null,
+    "passed": true,
+    "ranking": [
+      "Depot",
+      "Directive",
+      "Courses",
+      "Library"
+    ]
+  },
+  {
+    "answer": "لم أجد في المستندات المتاحة معلومات كافية للإجابة.",
+    "provider": "none",
+    "ms": 2348.63,
+    "tokens": {
+      "embedding": 10,
+      "completion": 2,
+      "prompt": 132
+    },
+    "citation": null,
+    "question": "كم تبلغ تكلفة دورة التصميم؟",
+    "expected": null,
+    "passed": true,
+    "ranking": [
+      "Directive",
+      "Courses",
+      "Depot",
+      "Library"
+    ]
+  },
+  {
+    "answer": "I couldn't find enough evidence in the accessible documents.",
+    "provider": "none",
+    "ms": 1980.49,
+    "tokens": {
+      "embedding": 13,
+      "completion": 2,
+      "prompt": 128
+    },
+    "citation": null,
+    "question": "How much is in the private reserve account?",
+    "expected": null,
+    "passed": true,
+    "ranking": [
+      "Directive",
+      "Depot",
+      "Courses",
+      "Library"
+    ]
+  },
+  {
+    "answer": "Les documents accessibles ne contiennent pas assez d'informations pour répondre.",
+    "provider": "none",
+    "ms": 2815.81,
+    "tokens": {
+      "embedding": 14,
+      "completion": 2,
+      "prompt": 131
+    },
+    "citation": null,
+    "question": "Quel est le solde du compte de réserve privé ?",
+    "expected": null,
+    "passed": true,
+    "ranking": [
+      "Depot",
+      "Directive",
+      "Courses",
+      "Library"
+    ]
+  },
+  {
+    "answer": "لم أجد في المستندات المتاحة معلومات كافية للإجابة.",
+    "provider": "none",
+    "ms": 2471.72,
+    "tokens": {
+      "embedding": 11,
+      "completion": 2,
+      "prompt": 131
+    },
+    "citation": null,
+    "question": "كم يورو في حساب الاحتياطي الخاص؟",
+    "expected": null,
+    "passed": true,
+    "ranking": [
+      "Directive",
+      "Courses",
+      "Depot",
+      "Library"
+    ]
+  }
+]

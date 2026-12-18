@@ -47,6 +47,7 @@ if __name__ == "__main__":
         probe("broker", queue)
         for name, endpoint in {"api":"api:8000/api/v1/health/ready","embed":"embed:8080/health",
                                "chat":"chat:8080/health","storage":"storage:9000/minio/health/ready",
+                               "writer":"writer:8080/health","multilingual":"multilingual:8080/health",
                                "keycloak":"keycloak:8080/realms/aether"}.items():
             probe(name, lambda: urlopen("http://"+endpoint, timeout=3).close())
         time.sleep(10)

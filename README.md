@@ -2,7 +2,9 @@
 
 Enterprise document search, cited answers and collaborative research across private workspaces.
 
-**M8 · Local staging and operations** — Development, migrations, tests and builds run in Docker Compose. No host language runtimes or package managers required.
+**M9 · Multilingual answers** — Development, migrations, tests and builds run in Docker Compose. No host language runtimes or package managers required.
+
+**New here?** Follow the [setup guide](SETUP.md) for Windows, macOS or Linux to get your first cited answer.
 
 - [Product requirements and delivery plan](docs/product.md)
 - [Architecture, security and decisions](docs/architecture.md)
@@ -54,7 +56,7 @@ Use a signed-in workspace member to create a key in [Swagger UI](http://localhos
 
 Log in through Swagger and create a workspace. As an editor or admin, open POST documents. Enter a unique Idempotency-Key, a title and a TXT, CSV, PDF, DOCX or XLSX file up to 10 MiB. Copy the ingestion_id into GET ingestions and check for ready and a positive chunk_count. Documents start restricted. See [the document endpoints](docs/api.md) for grants, versions and reprocessing.
 
-The relay publishes committed jobs to RabbitMQ. A worker reads private MinIO objects, extracts text and stores passages with source locations in PostgreSQL. The indexer embeds active passages in the background. Wait until embedded_count equals chunk_count for full semantic coverage.
+The relay publishes committed jobs to RabbitMQ. A worker reads private MinIO objects, extracts text and stores passages with source locations in PostgreSQL. The indexer embeds active passages in the background. For full coverage, wait for both embedded_count and multilingual_count to equal chunk_count on the document.
 
 ~~~powershell
 docker compose logs --tail 30 relay worker
@@ -66,14 +68,14 @@ The optional smoke test needs the running stack. It creates a local test account
 
 ## Search and chat
 
-Compose downloads pinned MiniLM and SmolLM2 GGUF files into a Docker volume on first startup (about 151 MB total). A checksum mismatch prevents model startup. The two llama.cpp servers are internal only. No hosted model credentials are needed. Start the entire stack with `docker compose up --build -d`.
+Compose fetches pinned MiniLM, SmolLM2, multilingual E5 small and Qwen2.5 1.5B Instruct GGUF files into a Docker volume on first startup (about 1.4 GB total). A checksum mismatch prevents model startup. The four llama.cpp servers are internal only. No hosted model credentials are needed. Start the entire stack with `docker compose up --build -d`.
 
 1. Upload a TXT file containing “Travel expenses above 300 euros require manager approval.”
 2. In [Swagger](http://localhost:8000/docs), call POST search in the same workspace with `{"query":"travel expenses","mode":"hybrid"}`.
 3. POST threads with `{"title":"Expenses"}`. Use the returned thread_id in POST messages with `{"question":"What are travel expenses?"}`.
 4. Inspect the citation and call GET chunks with the returned chunk_id. GET messages returns your private history.
 
-This is extractive question answering. The model picks a passage and the API returns its exact text. The answer streams after the permission and citation checks. Each question is retrieved independently. For a live check, run `docker compose run --rm --no-deps tests python -m tests.smoke_retrieval`. This creates synthetic records and uses test-only user IDs inside the test process.
+In Chat, **Source quote** returns a verbatim passage. For multilingual questions, select **Explain · Auto** or choose English, French or Arabic. This uses multilingual search and a local model to write a short answer grounded in one source. Check the original passage for mistakes. The **Multilingual** search option also works independently. See the [M9 evaluation](docs/evaluation/m9/README.md). The answer streams after the permission and citation checks. Each question is retrieved independently. For a live check, run `docker compose run --rm --no-deps tests python -m tests.smoke_retrieval`. This creates synthetic records and uses test-only user IDs inside the test process.
 
 ## Research
 
@@ -94,7 +96,7 @@ The isolated test stack reuses the built images and verified model weights. It h
 ~~~powershell
 $check = @('-p','aether-ui-check','-f','compose.yaml','-f','compose.browser.yaml')
 docker compose @check build web browser-tests
-docker compose @check up -d --no-build browser worker relay indexer research
+docker compose @check up -d --no-build browser worker relay indexer research writer
 docker compose @check run --rm --no-deps -T browser-tests
 docker compose @check down
 ~~~
@@ -104,3 +106,7 @@ Wait for Keycloak to finish starting before the browser run on a fresh instance.
 ## M7 evaluation
 
 See the [benchmark, isolation checks and Docker reproduction steps](docs/evaluation/README.md).
+
+## Rights and reuse
+
+Anyone may use, modify and distribute the project, including commercially, under the [MIT License](LICENSE). Keep the copyright and permission notices with copies or substantial portions. Third-party components retain their own licenses.

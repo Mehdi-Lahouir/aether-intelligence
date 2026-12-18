@@ -1,4 +1,4 @@
-﻿# Architecture and decisions
+# Architecture and decisions
 
 Proposed decisions for M1. Review after measuring the first working scenario.
 
@@ -26,7 +26,7 @@ flowchart LR
 2. **PostgreSQL for metadata, text and vectors.** Combine full-text and pgvector ranking using reciprocal rank fusion. This keeps access checks close to data. Benchmark filtered recall and database load before considering a separate search service.
 3. **Durable jobs through RabbitMQ.** Redis handles short-lived rate counters. PostgreSQL owns job state. Extra infrastructure buys independent retries and queue backpressure.
 4. **Docker-only workflow.** Compose runs Angular, FastAPI, workers, relay, Keycloak, data services and tooling. Bind mount source, keep dependencies and data in named volumes. Run lint, migrations, builds, tests and Terraform in containers. Pin images and lock dependencies. Image pulls and package downloads during builds still require network access.
-5. **Model boundary.** Use separate embedding and generation interfaces. Proposed local runtime is Ollama in Docker. Hosted generation requires explicit tenant opt-in. Never send restricted data to an unapproved provider. Set deadlines and allow one approved fallback before streaming begins. After partial output, mark interrupted and require retry.
+5. **Model boundary.** Use separate embedding and generation interfaces. Local inference runs in internal llama.cpp containers. Hosted generation requires explicit tenant opt-in. Never send restricted data to an unapproved provider. Set deadlines and allow one approved fallback before streaming begins. After partial output, mark interrupted and require retry.
 
 ## Processing
 
@@ -63,11 +63,11 @@ Local limitations include the legacy storage image, broad storage credentials, a
 
 ## M4 implementation
 
-Each active passage gets an exact 384-dimensional cosine-search vector. The indexer mean-pools normalized MiniLM windows for long passages and skips previously embedded rows. Migration 0006 adds a generated English tsvector and GIN index. Embeddings can lag extraction. Keyword search continues during backfill. Changing the embedding model requires a full vector rebuild.
+Active passages have two independent 384-dimensional cosine-search vectors. Migration 0008 adds multilingual E5 with passage and query prefixes. A separate indexing thread backfills it without rewriting MiniLM data. The indexer mean-pools normalized MiniLM windows for long passages and skips previously embedded rows. Migration 0006 adds a generated English tsvector and GIN index. Embeddings can lag extraction. Keyword search continues during backfill. Changing the embedding model requires a full vector rebuild.
 
 Hybrid ranking adds reciprocal ranks (constant 60) from up to 40 candidates per method and query. The contextual option includes the document title in the lexical ranking. Rewrite removes common English question words. Multi-query adds the original and split clauses, bounded to four distinct queries. A deterministic reranker boosts lexical overlap and cosine similarity. These are baseline heuristics for evaluation. Both database row policies and an explicit active-version join restrict candidates. Only IDs still visible after retrieval can be returned.
 
-The local selector receives up to three candidate passages and can return a source number or abstain. A hosted adapter uses a compatible chat completions endpoint and falls back locally on failure. The server validates the chosen index and emits only stored source text and metadata after another access check. Output streams in 80-character segments after selection. No model output is executed. All candidate IDs are retained for history redaction, including sources that were considered but never cited.
+In quote mode, a strong MiniLM match can return a passage directly. Other local cases use Qwen to select from at most three authorized passages or abstain. Explanation mode uses E5 search and a second Qwen call on one selected passage. The server checks length, number consistency and common link patterns. These checks cannot guarantee semantic accuracy. A hosted adapter uses a compatible chat completions endpoint and falls back locally on failure. The server validates the chosen index and rechecks current access and version before returning any text or source metadata. Output streams in 80-character segments after selection. No model output is executed. All candidate IDs are retained for history redaction, including sources that were considered but never cited.
 
 ### Local retrieval smoke results
 

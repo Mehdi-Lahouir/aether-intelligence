@@ -42,6 +42,14 @@ services:
     <<: *inference
     command: ["-m","/models/embed.gguf","--host","0.0.0.0","--embedding","--pooling","mean","-t","3","-c","512","-ub","512","-np","1"]
 
+  multilingual:
+    <<: *inference
+    command: ["-m","/models/multilingual.gguf","--host","0.0.0.0","--embedding","--pooling","mean","-t","3","-c","512","-ub","512","-np","1"]
+
+  writer:
+    <<: *inference
+    command: ["-m","/models/writer.gguf","--host","0.0.0.0","-t","4","-c","4096","-np","1"]
+
   chat:
     <<: *inference
     command: ["-m","/models/selector.gguf","--host","0.0.0.0","-t","4","-c","4096","-np","1"]
@@ -58,6 +66,8 @@ services:
       migrate:
         condition: service_completed_successfully
       embed:
+        condition: service_started
+      multilingual:
         condition: service_started
 
   storage:
