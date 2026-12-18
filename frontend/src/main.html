@@ -1,0 +1,239 @@
+﻿@if (!ready) {
+  <div class="splash"><brand/><ico name="LoaderCircle" class="animate-spin"/></div>
+} @else if (!signed) {
+  <section class="landing">
+    <header><brand/><button class="outline" (click)="login()">Sign in <ico name="ArrowUpRight"/></button></header>
+    <main>
+      <div class="intro">
+        <div class="kicker"><i></i> Aether Intelligence</div>
+        <h1>Your documents,<br><em>in conversation.</em></h1>
+        <p>Ask questions, compare documents, and trace every answer back to the original passage.</p>
+        <div class="flex items-center flex-wrap gap-3"><button class="primary" (click)="login()">Sign in to Aether <ico name="ArrowRight"/></button>
+        <button class="quiet" (click)="signUp()">Create account</button></div>
+        @if(error){<p class="error" role="alert">{{error}}</p>}
+      </div>
+      <div class="showcase" aria-label="Example of a cited answer">
+        <div class="orbit o1"></div><div class="orbit o2"></div><div class="orbit o3"></div>
+        <div class="sheet">
+          <div class="flex gap-3 items-center"><span class="pdf">PDF</span><strong>Employee handbook</strong></div>
+          <div class="rule"></div><small>04 &nbsp; / &nbsp; TIME OFF</small>
+          <h3>Annual leave</h3>
+          <div class="ghostlines"></div>
+          <p>Full-time employees receive <mark>25 days of<br> paid annual leave</mark> each year.</p>
+          <div class="ghostlines"></div>
+        </div>
+        <div class="example-question">How much annual leave do I get?</div>
+        <div class="example-answer">
+          <brand/><p>Full-time employees receive <b>25 days</b> of paid annual leave each year.</p>
+          <span><ico name="FileText"/> Employee handbook &nbsp;·&nbsp; p. 12</span>
+        </div>
+      </div>
+    </main>
+    <footer><span><ico name="LockKeyhole"/> Private workspace</span><span>Secure sign-in with Keycloak</span></footer>
+  </section>
+} @else {
+  <div class="app" [attr.inert]="dialog ? '' : null">
+    @if(mobile){<button class="shade md:hidden" (click)="mobile=false" aria-label="Close navigation"></button>}
+    <aside [class.mobile]="mobile">
+      <brand/>
+      <button class="space" (click)="open('switch')" aria-label="Switch workspace">
+        <span class="tile"><ico name="Layers"/></span>
+        <span class="min-w-0 flex-1"><small class="truncate block">{{tenant?.name||'Organization'}}</small><strong class="truncate block">{{workspace?.name||'Select workspace'}}</strong></span>
+        <ico name="ChevronDown"/>
+      </button>
+      @if(workspace){
+        <button class="primary w-full" (click)="go('Chat')" [disabled]="busy"><ico name="Plus"/> New chat</button>
+        <nav>
+          @for(link of nav;track link.label){
+            <button [class.active]="page===link.label" (click)="go(link.label)" [disabled]="busy"><ico [name]="link.icon"/>{{link.label}}</button>
+          }
+        </nav>
+        <small class="sub">Recent</small>
+        <div class="recent">
+          @for(t of threads.slice(0,12);track t.id){<button [class.active]="current?.id===t.id" (click)="view(t)"><ico name="MessageSquare"/><span class="truncate">{{t.title}}</span></button>}
+          @empty{<p class="muted text-sm">Your recent chats will appear here.</p>}
+        </div>
+      }
+      <button class="profile" (click)="open('account')"><span class="avatar">{{username.slice(0,1)}}</span><span class="truncate flex-1">{{username}}</span><ico name="Ellipsis"/></button>
+    </aside>
+    <main class="work">
+      <header class="top">
+        <button class="icon md:hidden" aria-label="Navigation" (click)="mobile=true"><ico name="Menu"/></button>
+        <strong class="truncate">{{current?.title || (workspace?page:'Welcome')}}</strong>
+        @if(workspace){
+          <span class="ml-auto"></span>
+          @if(workspace.role==='admin'){<button class="quiet" (click)="open('invite')"><ico name="UserRound"/><span class="hidden sm:inline">Members</span></button>}
+          @if(editable){<button class="outline" (click)="open('upload')" [disabled]="busy"><ico name="Upload"/>Upload</button>}
+        }
+      </header>
+      @if(error&&!dialog){<button role="alert" class="error" (click)="error=''">{{error}} <ico name="X"/></button>}
+      @if(note&&!dialog){<button class="note" (click)="note=''">{{note}} <ico name="X"/></button>}
+      @if(!workspace){
+        <div class="empty">
+          <div class="symbol"><ico name="Layers"/></div>
+          <h1>{{tenant?'Create a workspace':'Welcome to Aether'}}</h1>
+          <p>{{!tenant?'Start with an organization to keep your team’s work together.':tenant.role==='admin'?'Give your documents and conversations a home.':'Ask an administrator for access to a workspace.'}}</p>
+          @if(!tenant||tenant.role==='admin'){<button class="primary" (click)="open(tenant?'workspace':'organization')">Create {{tenant?'workspace':'organization'}} <ico name="ArrowRight"/></button>}
+          @if(tenant){<button class="quiet" (click)="open('switch')">Switch organization</button>}
+        </div>
+      } @else if(page==='Documents'){
+        <section class="panel">
+          <h1>Document library</h1><p class="muted">Manage the sources available for answers and research.</p>
+          <label class="input"><ico name="Search"/><input placeholder="Filter by title" [(ngModel)]="filter"/></label>
+          @for(d of filtered;track d.id){
+            <div class="row"><span class="file"><ico name="FileText"/></span>
+              <button class="flex-1 min-w-0 text-left" (click)="open('versions',d)">
+                <strong class="truncate block">{{d.title}}</strong><small>{{d.visibility==='workspace'?'Workspace':'Restricted'}} · {{d.embedded_count}} / {{d.chunk_count}} {{d.chunk_count===1?'passage':'passages'}} indexed</small>
+              </button>
+              <span class="status" [class.good]="status(d)==='Ready'">{{status(d)}}</span>
+              <button class="icon" (click)="open('versions',d)" aria-label="Document details"><ico name="MoreHorizontal"/></button>
+            </div>
+          } @empty{
+            <div class="placeholder"><ico name="Library"/><h3>{{docs.length?'No matching documents':'Your library is empty'}}</h3>
+            @if(!docs.length&&editable){<button class="primary" (click)="open('upload')">Upload your first document</button>}</div>
+          }
+        </section>
+      } @else if(page==='History'){
+        <section class="panel"><h1>History</h1><p class="muted">Private chats and research reports in {{workspace.name}}</p>
+          @for(t of threads;track t.id){<button class="row w-full" (click)="view(t)"><ico name="MessageSquare"/><strong class="truncate flex-1 text-left">{{t.title}}</strong><small>{{t.created_at|date:'mediumDate'}}</small><ico name="ChevronRight"/></button>}
+          @empty{<div class="placeholder">No conversations yet.</div>}
+        </section>
+      } @else if(page==='Search'){
+        <section class="panel"><h1>Search documents</h1>
+          <form class="input" (ngSubmit)="submit()"><ico name="Search"/><input name="query" placeholder="Find a passage" [(ngModel)]="text" maxlength="450"/>
+            <select name="mode" aria-label="Search method" [(ngModel)]="searchMode"><option value="hybrid">Hybrid</option><option value="keyword">Keyword</option><option value="vector">Vector</option></select>
+            <button class="send" [disabled]="busy||!text.trim()" aria-label="Run search"><ico name="ArrowRight"/></button></form>
+          @if(searched&&!busy){<small>{{results.length}} passages</small>}
+          @for(s of results; track s.chunk_id){
+            <button class="hit" (click)="inspect(s)"><strong><ico name="FileText"/>{{s.title}} · {{location(s)}}</strong><p>{{s.text}}</p></button>
+          }
+          @if(searched&&!results.length&&!busy){<div class="placeholder">No matching passages.</div>}
+        </section>
+      } @else {
+        <section class="conversation" [class.fresh]="!current">
+          @if(!current){
+            <div class="welcome"><div class="symbol"><ico [name]="research?'ScanSearch':'Sparkles'"/></div>
+              <h1>{{research?'Compare your documents':'What would you like to know?'}}</h1>
+              <p>{{research?'Choose up to four sources for a cited research report.':'Ask a question about the documents in '+workspace.name+'.'}}</p>
+            </div>
+          } @else {
+            <div class="messages" aria-live="polite">
+              @for(m of messages;track m.id){
+                @if(m.role==='user'){<div class="question">{{m.body}}</div>}
+                @else{<article><brand/>
+                  @if(m.redacted){<p class="muted">This answer is hidden because access to its sources changed.</p>}
+                  @else{
+                    @for(line of m.body.split('\n');track $index){
+                      @if(m.provider==='research'&&line.startsWith('## ')){<h3>{{line.slice(3)}}</h3>}
+                      @else if(m.provider==='research'&&line.startsWith('> ')){<blockquote>{{line.slice(2)}}</blockquote>}
+                      @else if(line){<p>{{line}}</p>}
+                    }
+                    <div class="flex gap-2 flex-wrap">@for(ref of m.citations;track ref.chunk_id){
+                      <button class="chip" (click)="inspect(ref)"><ico name="FileText"/>{{m.provider==='research'?'['+($index+1)+'] ':''}}{{ref.title}} · {{location(ref)}}</button>
+                    }</div>
+                  }
+                </article>}
+              }
+              @if(pending){<div class="question">{{pending}}</div><article><brand/><p>{{partial||'Looking through your sources…'}}</p></article>}
+              @if(activeRun){<div class="note"><ico name="LoaderCircle" class="animate-spin"/>Research in progress · {{run?.stage}}</div>}
+              @if(run?.status==='failed'){<p class="error">Research stopped · {{run?.error_code}}</p>}
+            </div>
+          }
+          <div class="bottom">
+            <form class="composer" (ngSubmit)="submit()">
+              <textarea aria-label="Question" name="question" [(ngModel)]="text" [placeholder]="research?'Compare annual leave across these policies…':'Ask about your documents…'" maxlength="450" (keydown.enter)="enter($event)"></textarea>
+              <div class="flex items-center gap-2">
+                <button type="button" class="quiet min-w-0" (click)="open('sources')"><ico name="Layers"/><span class="truncate">{{chosen.length===1?chosen[0].title:chosen.length?chosen.length+' sources':'All sources'}}</span><ico name="ChevronDown"/></button>
+                <span class="ml-auto"></span>
+                <button type="submit" [class]="research?'primary':'send'" [disabled]="!text.trim()||busy||activeRun" aria-label="Send">{{research?'Run research':''}}<ico [name]="busy?'LoaderCircle':'ArrowUp'"/></button>
+              </div>
+            </form>
+            @if(!current&&editable&&!docs.length){<button class="quiet mx-auto mt-3" (click)="open('upload')"><ico name="FileUp"/> Upload your first document</button>}
+            @else{<small class="block text-center mt-3">Check the cited passages before relying on an answer.</small>}
+          </div>
+        </section>
+      }
+    </main>
+  </div>
+  @if(dialog){
+    <button class="shade" (click)="close()" aria-label="Dismiss dialog"></button>
+    <section class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <button class="icon close" (click)="close()" aria-label="Close"><ico name="X"/></button>
+      @switch(dialog){
+
+        @case('switch'){
+          <h2 id="modalTitle">Switch workspace</h2>
+          @if(tenants.length){
+            <label>Organization<select [ngModel]="tenant?.id" (ngModelChange)="switchOrg($event)">
+              @for(t of tenants;track t.id){<option [value]="t.id">{{t.name}}</option>}
+            </select></label>
+          }
+          @for(s of spaces;track s.id){<button class="row w-full" (click)="switchSpace(s)"><ico name="Folder"/><span class="truncate flex-1 text-left">{{s.name}}</span>
+            @if(s.id===workspace?.id){<ico name="Check"/>}</button>}
+          @if(tenant?.role==='admin'){<button class="quiet mt-2" (click)="open('workspace')"><ico name="Plus"/>Create workspace</button>}
+          <button class="quiet mt-2" (click)="open('organization')"><ico name="Plus"/>Create organization</button>
+        }
+        @case('account'){
+          <h2 id="modalTitle">{{username}}</h2><p>{{email}}</p><label>User ID<input readonly [value]="uid"/></label>
+          <button class="quiet" (click)="copy()"><ico name="Copy"/>{{note==='User ID copied'?note:'Copy user ID'}}</button>
+          <button class="outline mt-5" (click)="logout()"><ico name="LogOut"/>Sign out</button>
+        }
+        @case('invite'){
+          <h2 id="modalTitle">Manage membership</h2><p>Enter the user ID from a teammate’s Aether profile.</p>
+          <label>User ID<input [(ngModel)]="userIds"/></label>
+          <label>Workspace role<select [(ngModel)]="inviteRole"><option value="reader">Reader</option><option value="editor">Editor</option><option value="admin">Admin</option></select></label>
+          <button class="primary" [disabled]="!userIds||busy" (click)="invite()">Save membership</button>
+        }
+        @case('upload'){
+          <h2 id="modalTitle">{{currentDoc?'Upload new version':'Upload document'}}</h2>
+          <label class="picker"><ico name="FileUp"/><strong>{{file?.name||'Choose a file'}}</strong><small>PDF, DOCX, TXT, CSV or XLSX · 10 MiB max</small>
+            <input type="file" accept=".txt,.csv,.pdf,.xlsx,.docx" (change)="pick($event)"/></label>
+          @if(!currentDoc){<label>Document title<input [(ngModel)]="newName" maxlength="200"/></label>
+          <p class="muted text-sm">Only you and workspace admins can see a new document until you share it.</p>}
+          <button class="primary w-full mt-5" [disabled]="!file||busy||(!currentDoc&&!newName.trim())" (click)="upload()">{{busy?'Uploading…':'Upload file'}}</button>
+        }
+        @case('versions'){
+          <h2 id="modalTitle">{{currentDoc!.title}}</h2>
+          <div class="flex flex-wrap gap-2">
+            @if(currentDoc!.active_id){<button class="primary" (click)="close();askDoc(currentDoc!)"><ico name="MessageSquare"/>Ask</button>}
+            @if(canEditDoc){
+              <button class="outline" (click)="open('upload',currentDoc)">New version</button>
+              <button class="outline" (click)="open('access',currentDoc)">Sharing</button>
+              <button class="icon" aria-label="Delete" (click)="open('delete',currentDoc)"><ico name="Trash2"/></button>
+            }
+          </div>
+          <h3>Versions</h3>
+          @for(v of versions;track v.id){<div class="row"><strong>v{{v.number}}</strong><small>{{v.format}} · {{v.created_at|date:'mediumDate'}}</small>
+            @if(canEditDoc){<button class="quiet ml-auto" [disabled]="busy" (click)="changeDoc(v.id)">Reprocess</button>}</div>}
+        }
+        @case('access'){
+          <h2 id="modalTitle">Replace access</h2><p>Saving replaces all previous reader grants. Owners and workspace admins retain access.</p>
+          <label>Visibility<select [(ngModel)]="visibility"><option value="restricted">Restricted</option><option value="workspace">Entire workspace</option></select></label>
+          @if(visibility==='restricted'){<label>Reader IDs<input placeholder="Comma-separated user IDs" [(ngModel)]="userIds"/></label>}
+          <button class="primary" [disabled]="busy" (click)="changeDoc()">Replace permissions</button>
+        }
+        @case('delete'){
+          <h2 id="modalTitle">Delete document?</h2><p>{{currentDoc!.title}} will disappear from search and dependent answers will be hidden.</p>
+          <button class="primary danger mt-4" (click)="changeDoc()" [disabled]="busy">Delete document</button>
+        }
+        @case('sources'){
+          <h2 id="modalTitle">Choose sources</h2><p>{{research?'Select up to four documents.':'Select a document.'}} Leave empty to search all accessible sources.</p>
+          @for(d of docs;track d.id){@if(d.active_id){
+            <button class="row w-full" (click)="toggle(d.id)" [attr.aria-pressed]="selected.includes(d.id)"><ico name="FileText"/><span class="truncate flex-1 text-left">{{d.title}}</span>@if(selected.includes(d.id)){<ico name="Check"/>}</button>
+          }}
+          <div class="flex justify-between mt-4"><button class="quiet" (click)="selected=[]">Clear selection</button><button class="primary" (click)="close()">Done</button></div>
+        }
+        @case('passage'){
+          <h2 id="modalTitle">{{source!.title}}</h2><small>{{location(source!)}}</small>
+          <blockquote>{{source!.text}}</blockquote><small>Version {{source!.version_id}}</small>
+        }
+      }
+      @if(dialog==='organization'||dialog==='workspace'){
+        <h2 id="modalTitle">Create {{dialog}}</h2>
+        <form (ngSubmit)="create()"><label>Name<input name="name" [(ngModel)]="newName" maxlength="120" required/></label>
+        <button class="primary w-full" [disabled]="busy||!newName.trim()">Create {{dialog}}</button></form>
+      }
+      @if(error){<p class="error" role="alert">{{error}}</p>}
+    </section>
+  }
+}

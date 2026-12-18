@@ -1,1 +1,33 @@
+# Local planning and credentials
 Project_idea.md
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Python and test output
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.coverage
+htmlcov/
+*.log
+
+# Frontend builds and browser test artifacts
+node_modules/
+frontend/out/
+frontend/dist/
+frontend/.angular/
+frontend/*.png
+playwright-report/
+test-results/
+
+# Local model weights, database dumps and OS metadata
+*.gguf
+*.dump
+.DS_Store
+Thumbs.db

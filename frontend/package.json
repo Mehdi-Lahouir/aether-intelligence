@@ -1,0 +1,29 @@
+{
+  "name":"aether-web",
+  "private":true,
+  "type":"module",
+  "scripts":{
+    "build":"ngc -p tsconfig.json && node bundle.mjs && tailwindcss -i src/styles.css -o dist/styles.css --minify && cp src/index.html node_modules/@fontsource-variable/manrope/files/manrope-latin-wght-normal.woff2 dist/",
+    "test":"node browser.mjs"
+  },
+  "dependencies":{
+    "@angular/common":"20.3.15",
+    "@angular/compiler":"20.3.15",
+    "@angular/core":"20.3.15",
+    "@angular/forms":"20.3.15",
+    "@angular/platform-browser":"20.3.15",
+    "keycloak-js":"26.2.1",
+    "rxjs":"7.8.2",
+    "zone.js":"0.15.1",
+    "lucide":"0.545.0",
+    "@fontsource-variable/manrope":"5.2.6"
+  },
+  "devDependencies":{
+    "@angular/compiler-cli":"20.3.15",
+    "@tailwindcss/cli":"4.1.13",
+    "tailwindcss":"4.1.13",
+    "typescript":"5.9.3",
+    "esbuild":"0.25.10",
+    "playwright-core":"1.48.2"
+  }
+}

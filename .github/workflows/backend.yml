@@ -1,0 +1,18 @@
+name: Backend
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          echo "POSTGRES_PASSWORD=$(cat /proc/sys/kernel/random/uuid)" >> "$GITHUB_ENV"
+          echo "APP_PASSWORD=$(cat /proc/sys/kernel/random/uuid)" >> "$GITHUB_ENV"
+          for key in WORKER_PASSWORD MINIO_ROOT_PASSWORD RABBITMQ_DEFAULT_PASS; do
+            echo "$key=$(cat /proc/sys/kernel/random/uuid)" >> "$GITHUB_ENV"
+          done
+      - run: docker compose run --build --rm tests
+      - if: always()
+        run: docker compose down -v

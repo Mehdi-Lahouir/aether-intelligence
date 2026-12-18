@@ -1,0 +1,55 @@
+# Run with -p aether-ui-check. No service is published on the host.
+services:
+  keycloak:
+    volumes:
+      - test-login:/opt/keycloak/data
+    ports: !reset []
+    environment:
+      JAVA_OPTS_KC_HEAP: "-Xms64m -Xmx384m"
+  mailpit:
+    ports: !reset []
+  api:
+    image: aether-intelligence-api
+    ports: !reset []
+    environment:
+      HOSTED_TOKEN: ""
+      HOSTED_TENANTS: ""
+  worker:
+    image: aether-intelligence-worker
+  relay:
+    image: aether-intelligence-relay
+  indexer:
+    image: aether-intelligence-indexer
+  research:
+    image: aether-intelligence-research
+  migrate:
+    image: aether-intelligence-migrate
+  web:
+    image: aether-intelligence-web
+    ports: !reset []
+    environment:
+      BROWSER_TEST: "1"
+  browser:
+    image: zenika/alpine-chrome:124
+    network_mode: service:web
+    shm_size: 256mb
+    command: ["--headless", "--no-sandbox", "--disable-dev-shm-usage","--remote-debugging-address=127.0.0.1","--remote-debugging-port=9222","about:blank"]
+    depends_on:
+      - web
+  browser-tests:
+    build:
+      context: ./frontend
+      target: deps
+    network_mode: service:web
+    working_dir: /app
+    volumes:
+      - ./frontend/browser.mjs:/app/browser.mjs:ro
+      - ./frontend:/screenshots
+    command: ["npm","test"]
+    depends_on:
+      - browser
+volumes:
+  test-login:
+  weights:
+    external: true
+    name: aether-intelligence_weights

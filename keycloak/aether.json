@@ -1,0 +1,23 @@
+{
+  "realm": "aether",
+  "enabled": true,
+  "registrationAllowed": true,
+  "verifyEmail": true,
+  "sslRequired": "none",
+  "smtpServer": {"host":"mailpit","port":"1025","from":"no-reply@aether.test"},
+  "clients": [{
+    "clientId": "aether-web",
+    "publicClient": true,
+    "standardFlowEnabled": true,
+    "directAccessGrantsEnabled": false,
+    "redirectUris": ["http://localhost:8000/docs/oauth2-redirect", "http://localhost:4200/"],
+    "webOrigins": ["http://localhost:8000", "http://localhost:4200"],
+    "attributes": {"pkce.code.challenge.method":"S256"},
+    "protocolMappers": [{
+      "name":"api audience",
+      "protocol":"openid-connect",
+      "protocolMapper":"oidc-audience-mapper",
+      "config":{"included.custom.audience":"aether-api","access.token.claim":"true"}
+    }]
+  }]
+}
