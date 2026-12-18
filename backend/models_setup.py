@@ -1,4 +1,4 @@
-"""Fetch pinned GGUF files into a Docker volume, never the source tree."""
+"""Fetch pinned model files into a Docker volume, never the source tree."""
 import hashlib
 import shutil
 import time
@@ -7,8 +7,10 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 MODELS = {
-    "multilingual": ("keisuke-miyako/multilingual-e5-small-gguf-q8_0/resolve/e1da94460f223e3204e75dfe51350e5491c879d4/multilingual-e5-small-Q8_0.gguf",
-                     "0d5a5a0b0ad84faad6357a6145e769b0661f0efbf53acf74598afc34dab454f4"),
+    "e5": ("intfloat/multilingual-e5-small/resolve/614241f622f53c4eeff9890bdc4f31cfecc418b3/onnx/model_qint8_avx512_vnni.onnx",
+           "dd476dd0c2514e9b9be83aeb3853fac0763e0bdf4a71645407587d77c48a2d88"),
+    "tokenizer": ("intfloat/multilingual-e5-small/resolve/614241f622f53c4eeff9890bdc4f31cfecc418b3/tokenizer.json",
+                  "0b44a9d7b51c3c62626640cda0e2c2f70fdacdc25bbbd68038369d14ebdf4c39"),
     "writer": ("Qwen/Qwen2.5-1.5B-Instruct-GGUF/resolve/91cad51170dc346986eccefdc2dd33a9da36ead9/qwen2.5-1.5b-instruct-q4_k_m.gguf",
                "6a1a2eb6d15622bf3c96857206351ba97e1af16c30d7a74ee38970e434e9407e"),
     "embed": ("second-state/All-MiniLM-L6-v2-Embedding-GGUF/resolve/544f204f2eaa2d71361ffc74d6df7170285b286a/all-MiniLM-L6-v2-ggml-model-f16.gguf",
@@ -25,7 +27,7 @@ def valid(path, sha):
         return hashlib.file_digest(f, "sha256").hexdigest() == sha
 
 
-SIZES = {"multilingual": 131953504, "embed": 45949216, "selector": 105454432, "writer": 1117320736}
+SIZES = {"e5": 118346824, "tokenizer": 17082730, "embed": 45949216, "selector": 105454432, "writer": 1117320736}
 BLOCK = 2**21
 
 
@@ -56,7 +58,7 @@ def block(args):
 
 def fetch(name):
     sha = MODELS[name][1]
-    target = Path("/models") / (name+".gguf")
+    target = Path("/models") / (name+{"e5":".onnx","tokenizer":".json"}.get(name,".gguf"))
     part = target.with_suffix(".part")
     if valid(target, sha):
         return

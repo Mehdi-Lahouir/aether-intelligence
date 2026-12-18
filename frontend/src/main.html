@@ -124,6 +124,7 @@
                   @if(m.redacted){<p class="muted">This answer is hidden because access to its sources changed.</p>}
                   @else{
                     @if(m.provider==='qwen-explain'){<small class="ml-2">AI explanation</small>}
+                    @else if(m.provider==='outline'){<small class="ml-2">From the table of contents</small>}
                     @else if(m.citations.length&&m.provider!=='research'){<small class="ml-2">Source quote</small>}
                     @for(line of m.body.split('\n');track $index){
                       @if(m.provider==='research'&&line.startsWith('## ')){<h3>{{line.slice(3)}}</h3>}

@@ -51,8 +51,9 @@ def embed(value, *, prefix=""):
     # Bound even long UTF-8 sequences, pooling windows for longer passages.
     vectors = []
     service = "multilingual" if prefix else "embed"
+    version = "v2" if prefix else "v1"
     for pos in range(0, len(value), 460):
-        result = post(f"http://{service}:8080/v1/embeddings",
+        result = post(f"http://{service}:8080/{version}/embeddings",
                       {"input": prefix+value[pos:pos+460], "model":service}, 10)
         try:
             v = result["data"][0]["embedding"]

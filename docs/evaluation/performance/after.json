@@ -1,0 +1,314 @@
+[
+  {
+    "answer": "Le dernier ferry part à 21h30.",
+    "provider": "qwen-explain",
+    "ms": 2770.88,
+    "tokens": {
+      "embedding": 14,
+      "completion": 15,
+      "prompt": 183
+    },
+    "citation": "Transport:1",
+    "question": "À quelle heure part le dernier ferry ?",
+    "gold": "Transport:1",
+    "ranking": [
+      "Transport:1",
+      "Garden:2",
+      "Transport:5",
+      "Studio:5",
+      "Garden:1"
+    ],
+    "repeat": false
+  },
+  {
+    "answer": "37 euros",
+    "provider": "qwen-explain",
+    "ms": 3190.41,
+    "tokens": {
+      "embedding": 18,
+      "completion": 6,
+      "prompt": 264
+    },
+    "citation": "Transport:2",
+    "question": "كم سعر تذكرة القطار لعطلة نهاية الأسبوع؟",
+    "gold": "Transport:2",
+    "ranking": [
+      "Transport:5",
+      "Studio:1",
+      "Studio:2",
+      "Transport:2",
+      "Studio:5"
+    ],
+    "repeat": false
+  },
+  {
+    "answer": "2 bags can be checked by a passenger.",
+    "provider": "qwen-explain",
+    "ms": 1897.85,
+    "tokens": {
+      "embedding": 14,
+      "completion": 12,
+      "prompt": 171
+    },
+    "citation": "Transport:3",
+    "question": "How many bags can a passenger check?",
+    "gold": "Transport:3",
+    "ranking": [
+      "Transport:3",
+      "Transport:7",
+      "Transport:5",
+      "Transport:6",
+      "Transport:2"
+    ],
+    "repeat": false
+  },
+  {
+    "answer": "You should water the orchids every 9 days.",
+    "provider": "qwen-explain",
+    "ms": 2679.21,
+    "tokens": {
+      "embedding": 15,
+      "completion": 14,
+      "prompt": 187
+    },
+    "citation": "Garden:1",
+    "question": "How often should I water the orchids?",
+    "gold": "Garden:1",
+    "ranking": [
+      "Garden:1",
+      "Garden:7",
+      "Garden:8",
+      "Garden:3",
+      "Garden:9"
+    ],
+    "repeat": false
+  },
+  {
+    "answer": "Il y a 64 espèces de roses dans le jardin botanique.",
+    "provider": "qwen-explain",
+    "ms": 3129.07,
+    "tokens": {
+      "embedding": 21,
+      "completion": 21,
+      "prompt": 197
+    },
+    "citation": "Garden:3",
+    "question": "Combien d'espèces de roses y a-t-il ?",
+    "gold": "Garden:3",
+    "ranking": [
+      "Garden:3",
+      "Garden:7",
+      "Garden:1",
+      "Studio:5",
+      "Studio:2"
+    ],
+    "repeat": false
+  },
+  {
+    "answer": "The apple trees were planted in 1986.",
+    "provider": "qwen-explain",
+    "ms": 2623.74,
+    "tokens": {
+      "embedding": 14,
+      "completion": 15,
+      "prompt": 177
+    },
+    "citation": "Garden:4",
+    "question": "When were the apple trees planted?",
+    "gold": "Garden:4",
+    "ranking": [
+      "Garden:4",
+      "Garden:3",
+      "Garden:1",
+      "Garden:6",
+      "Garden:8"
+    ],
+    "repeat": false
+  },
+  {
+    "answer": "Le cours de photographie coûte 120 يورو.",
+    "provider": "qwen-explain",
+    "ms": 3358.88,
+    "tokens": {
+      "embedding": 14,
+      "completion": 18,
+      "prompt": 195
+    },
+    "citation": "Studio:1",
+    "question": "Quel est le prix du cours de photographie ?",
+    "gold": "Studio:1",
+    "ranking": [
+      "Studio:1",
+      "Transport:5",
+      "Studio:2",
+      "Studio:5",
+      "Garden:7"
+    ],
+    "repeat": false
+  },
+  {
+    "answer": "45 دقيقة",
+    "provider": "qwen-explain",
+    "ms": 2363.83,
+    "tokens": {
+      "embedding": 14,
+      "completion": 6,
+      "prompt": 187
+    },
+    "citation": "Studio:2",
+    "question": "كم دقيقة تستغرق ورشة الرسم؟",
+    "gold": "Studio:2",
+    "ranking": [
+      "Studio:2",
+      "Studio:1",
+      "Studio:5",
+      "Studio:3",
+      "Studio:7"
+    ],
+    "repeat": false
+  },
+  {
+    "answer": "80 people fit in the music hall.",
+    "provider": "qwen-explain",
+    "ms": 4246.98,
+    "tokens": {
+      "embedding": 14,
+      "completion": 12,
+      "prompt": 204
+    },
+    "citation": "Studio:3",
+    "question": "How many people fit in the music hall?",
+    "gold": "Studio:3",
+    "ranking": [
+      "Studio:3",
+      "Studio:4",
+      "Garden:5",
+      "Studio:10",
+      "Garden:3"
+    ],
+    "repeat": false
+  },
+  {
+    "answer": "I couldn't find enough evidence in the accessible documents.",
+    "provider": "none",
+    "ms": 1427.23,
+    "tokens": {
+      "embedding": 16,
+      "completion": 2,
+      "prompt": 93
+    },
+    "citation": null,
+    "question": "What is the ferry captain's name?",
+    "gold": null,
+    "ranking": [
+      "Transport:1",
+      "Transport:8",
+      "Garden:7",
+      "Transport:5",
+      "Transport:2"
+    ],
+    "repeat": false
+  },
+  {
+    "answer": "Les documents accessibles ne contiennent pas assez d'informations pour répondre.",
+    "provider": "none",
+    "ms": 3696.68,
+    "tokens": {
+      "embedding": 14,
+      "completion": 4,
+      "prompt": 212
+    },
+    "citation": null,
+    "question": "Quel est le numéro de téléphone du jardin ?",
+    "gold": null,
+    "ranking": [
+      "Garden:3",
+      "Transport:5",
+      "Garden:7",
+      "Garden:2",
+      "Garden:1"
+    ],
+    "repeat": false
+  },
+  {
+    "answer": "I couldn't find enough evidence in the accessible documents.",
+    "provider": "none",
+    "ms": 2302.63,
+    "tokens": {
+      "embedding": 16,
+      "completion": 4,
+      "prompt": 247
+    },
+    "citation": null,
+    "question": "How many recordings are in the private archive?",
+    "gold": null,
+    "ranking": [
+      "Studio:8",
+      "Studio:4",
+      "Garden:3",
+      "Transport:7",
+      "Studio:3"
+    ],
+    "repeat": false
+  },
+  {
+    "answer": "Le dernier ferry part à 21h30.",
+    "provider": "qwen-explain",
+    "ms": 48.53,
+    "tokens": {
+      "embedding": 14,
+      "completion": 0
+    },
+    "citation": "Transport:1",
+    "question": "À quelle heure part le dernier ferry ?",
+    "gold": "Transport:1",
+    "ranking": [
+      "Transport:1",
+      "Garden:2",
+      "Transport:5",
+      "Studio:5",
+      "Garden:1"
+    ],
+    "repeat": true
+  },
+  {
+    "answer": "37 euros",
+    "provider": "qwen-explain",
+    "ms": 59.41,
+    "tokens": {
+      "embedding": 18,
+      "completion": 0
+    },
+    "citation": "Transport:2",
+    "question": "كم سعر تذكرة القطار لعطلة نهاية الأسبوع؟",
+    "gold": "Transport:2",
+    "ranking": [
+      "Transport:5",
+      "Studio:1",
+      "Studio:2",
+      "Transport:2",
+      "Studio:5"
+    ],
+    "repeat": true
+  },
+  {
+    "answer": "2 bags can be checked by a passenger.",
+    "provider": "qwen-explain",
+    "ms": 90.58,
+    "tokens": {
+      "embedding": 14,
+      "completion": 0
+    },
+    "citation": "Transport:3",
+    "question": "How many bags can a passenger check?",
+    "gold": "Transport:3",
+    "ranking": [
+      "Transport:3",
+      "Transport:7",
+      "Transport:5",
+      "Transport:6",
+      "Transport:2"
+    ],
+    "repeat": true
+  }
+]

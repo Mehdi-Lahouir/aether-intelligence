@@ -67,3 +67,18 @@ def test_model_choice_and_fallback(monkeypatch):
         raise worker.providers.ModelUnavailable()
     monkeypatch.setattr(worker.providers,"select",offline)
     assert worker.analyst(state,rows,job())["selected"]==["a"]
+
+
+def test_internship_overview_keeps_page_together(monkeypatch):
+    task = job()
+    task.task = "what the job that has been done during the internship"
+    task.document_ids = [uuid4()]
+    monkeypatch.setattr(worker,"overview_page",lambda *args:["first","second"])
+    state = worker.researcher(worker.planner(task.task),None,{},task)
+    data = {k:dict(title="Report",text=k,document_id=task.document_ids[0])
+            for k in state["evidence"]}
+    selected = worker.analyst(state,data,task)["selected"]
+    assert selected == ["first","second"]
+    report = worker.compose(task,data,selected)
+    assert "Comparison" not in report and "missing" not in report
+    assert not worker.wants_overview("What was the internship salary?")

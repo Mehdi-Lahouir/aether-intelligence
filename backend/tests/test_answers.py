@@ -44,6 +44,22 @@ def test_refusal_is_final_even_when_terms_match(monkeypatch):
     assert respond(body,[ROW],None,"en")== (None,"none",None)
 
 
+@pytest.mark.parametrize("decision", [0,1])
+def test_multilingual_distractors(monkeypatch, decision):
+    seen = []
+
+    def select(question, rows):
+        seen.append(len(rows))
+        return decision if len(rows)==1 else 0
+
+    monkeypatch.setattr(answers,"select",select)
+    monkeypatch.setattr(answers,"explain",lambda *args:"20 jours")
+    body = Question(question="Combien de jours de congé annuel ai-je ?",mode="explain")
+    result = respond(body,[ROW,{"text":"The Lisbon office opens at 08:30."}],None,"fr")
+    assert seen == [2,1]
+    assert result == ((ROW,"qwen-explain","20 jours") if decision else (None,"none",None))
+
+
 def test_reject_bad_id_and_weak_evidence(monkeypatch):
     monkeypatch.setattr(answers,"complete",lambda *a,**kw:"2")
     with pytest.raises(providers.ModelUnavailable):
@@ -67,3 +83,27 @@ def test_multilingual_embedding_is_distinct(monkeypatch):
     providers.embed("texte")
     assert [s for _,s in calls]==["passage: texte","query: texte","texte"]
     assert calls[0][0]==calls[1][0]!=calls[2][0]
+
+
+def test_focus_retains_source_identity_and_bounds_selection(monkeypatch):
+    row = {"chunk_id":"source", "text":"First fact. Second fact."}
+    monkeypatch.setattr(answers,"select",lambda q,parts:2)
+    assert answers.focus("q",row)=={"chunk_id":"source","text":"Second fact."}
+    assert row["text"]=="First fact. Second fact."
+    assert answers.focus("q",{"text":"Single fact."}) is None
+
+    def reject(question,parts):
+        assert len(parts)<=9
+        return 0
+
+    monkeypatch.setattr(answers,"select",reject)
+    assert answers.focus("q",{"text":"Sentence. "*50}) is None
+
+
+def test_candidate_budget_and_score_gap():
+    short = [{"text":"word","similarity":.85} for _ in range(5)]
+    assert len(answers.candidates("query",short,True))==5
+    long = [{"text":"a"*1200,"similarity":.85} for _ in range(5)]
+    assert len(answers.candidates("query",long,True))==2
+    assert len(answers.candidates("query",[ROW,dict(ROW,similarity=.71)],True))==1
+    assert answers.numbers("21h30")==answers.numbers("21:30")

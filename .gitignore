@@ -1,5 +1,6 @@
 # Local planning and credentials
 Project_idea.md
+demo/*
 .env
 .env.*
 !.env.example

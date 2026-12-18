@@ -1,0 +1,57 @@
+[
+  {
+    "answer": "Le phare a été construit en 1874.",
+    "provider": "qwen-explain",
+    "ms": 8573.9,
+    "tokens": {
+      "embedding": 19,
+      "completion": 19,
+      "prompt": 504
+    },
+    "question": "En quelle année le phare a-t-il été construit ?",
+    "expected_line": 6,
+    "actual_line": 6,
+    "passed": true
+  },
+  {
+    "answer": "The lake is 72 meters deep.",
+    "provider": "qwen-explain",
+    "ms": 4368.34,
+    "tokens": {
+      "embedding": 11,
+      "completion": 12,
+      "prompt": 201
+    },
+    "question": "How deep is the lake?",
+    "expected_line": 63,
+    "actual_line": 63,
+    "passed": true
+  },
+  {
+    "answer": "A museum ticket costs 18 euros.",
+    "provider": "qwen-explain",
+    "ms": 4308.03,
+    "tokens": {
+      "embedding": 12,
+      "completion": 14,
+      "prompt": 315
+    },
+    "question": "How much is a museum ticket?",
+    "expected_line": 114,
+    "actual_line": 114,
+    "passed": true
+  },
+  {
+    "answer": "Le phare a été construit en 1874.",
+    "provider": "qwen-explain",
+    "ms": 77.56,
+    "tokens": {
+      "embedding": 19,
+      "completion": 0
+    },
+    "question": "En quelle année le phare a-t-il été construit ?",
+    "expected_line": 6,
+    "actual_line": 6,
+    "passed": true
+  }
+]

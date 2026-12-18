@@ -1,0 +1,317 @@
+[
+  {
+    "answer": "Les documents accessibles ne contiennent pas assez d'informations pour répondre.",
+    "provider": "none",
+    "ms": 6875.89,
+    "tokens": {
+      "embedding": 12,
+      "completion": 4,
+      "prompt": 227
+    },
+    "citation": null,
+    "question": "À quelle heure part le dernier ferry ?",
+    "gold": "Transport:1",
+    "ranking": [
+      "Studio:3",
+      "Garden:4",
+      "Garden:1",
+      "Studio:7",
+      "Studio:10"
+    ],
+    "repeat": false
+  },
+  {
+    "answer": "لم أجد في المستندات المتاحة معلومات كافية للإجابة.",
+    "provider": "none",
+    "ms": 2475.1,
+    "tokens": {
+      "embedding": 12,
+      "completion": 4,
+      "prompt": 224
+    },
+    "citation": null,
+    "question": "كم سعر تذكرة القطار لعطلة نهاية الأسبوع؟",
+    "gold": "Transport:2",
+    "ranking": [
+      "Studio:2",
+      "Studio:7",
+      "Studio:10",
+      "Garden:1",
+      "Garden:9"
+    ],
+    "repeat": false
+  },
+  {
+    "answer": "I couldn't find enough evidence in the accessible documents.",
+    "provider": "none",
+    "ms": 2667.33,
+    "tokens": {
+      "embedding": 12,
+      "completion": 4,
+      "prompt": 226
+    },
+    "citation": null,
+    "question": "How many bags can a passenger check?",
+    "gold": "Transport:3",
+    "ranking": [
+      "Studio:1",
+      "Studio:3",
+      "Studio:7",
+      "Transport:7",
+      "Studio:10"
+    ],
+    "repeat": false
+  },
+  {
+    "answer": "I couldn't find enough evidence in the accessible documents.",
+    "provider": "none",
+    "ms": 3046.49,
+    "tokens": {
+      "embedding": 12,
+      "completion": 4,
+      "prompt": 204
+    },
+    "citation": null,
+    "question": "How often should I water the orchids?",
+    "gold": "Garden:1",
+    "ranking": [
+      "Studio:7",
+      "Studio:10",
+      "Garden:9",
+      "Garden:7",
+      "Garden:4"
+    ],
+    "repeat": false
+  },
+  {
+    "answer": "Il y a 64 espèces de roses dans le jardin botanique.",
+    "provider": "qwen-explain",
+    "ms": 5997.3,
+    "tokens": {
+      "embedding": 17,
+      "completion": 21,
+      "prompt": 229
+    },
+    "citation": "Garden:3",
+    "question": "Combien d'espèces de roses y a-t-il ?",
+    "gold": "Garden:3",
+    "ranking": [
+      "Studio:9",
+      "Transport:10",
+      "Garden:3",
+      "Garden:4",
+      "Garden:7"
+    ],
+    "repeat": false
+  },
+  {
+    "answer": "I couldn't find enough evidence in the accessible documents.",
+    "provider": "none",
+    "ms": 2144.69,
+    "tokens": {
+      "embedding": 11,
+      "completion": 4,
+      "prompt": 200
+    },
+    "citation": null,
+    "question": "When were the apple trees planted?",
+    "gold": "Garden:4",
+    "ranking": [
+      "Studio:7",
+      "Studio:10",
+      "Garden:9",
+      "Studio:2",
+      "Studio:9"
+    ],
+    "repeat": false
+  },
+  {
+    "answer": "Les documents accessibles ne contiennent pas assez d'informations pour répondre.",
+    "provider": "none",
+    "ms": 2024.71,
+    "tokens": {
+      "embedding": 13,
+      "completion": 4,
+      "prompt": 214
+    },
+    "citation": null,
+    "question": "Quel est le prix du cours de photographie ?",
+    "gold": "Studio:1",
+    "ranking": [
+      "Studio:10",
+      "Studio:7",
+      "Garden:3",
+      "Garden:1",
+      "Studio:5"
+    ],
+    "repeat": false
+  },
+  {
+    "answer": "45 دقيقة",
+    "provider": "qwen-explain",
+    "ms": 2929.07,
+    "tokens": {
+      "embedding": 10,
+      "completion": 6,
+      "prompt": 213
+    },
+    "citation": "Studio:2",
+    "question": "كم دقيقة تستغرق ورشة الرسم؟",
+    "gold": "Studio:2",
+    "ranking": [
+      "Studio:2",
+      "Studio:10",
+      "Studio:7",
+      "Garden:9",
+      "Garden:1"
+    ],
+    "repeat": false
+  },
+  {
+    "answer": "I couldn't find enough evidence in the accessible documents.",
+    "provider": "none",
+    "ms": 1992.69,
+    "tokens": {
+      "embedding": 13,
+      "completion": 4,
+      "prompt": 210
+    },
+    "citation": null,
+    "question": "How many people fit in the music hall?",
+    "gold": "Studio:3",
+    "ranking": [
+      "Transport:8",
+      "Studio:2",
+      "Garden:4",
+      "Studio:1",
+      "Studio:10"
+    ],
+    "repeat": false
+  },
+  {
+    "answer": "I couldn't find enough evidence in the accessible documents.",
+    "provider": "none",
+    "ms": 1513.77,
+    "tokens": {
+      "embedding": 13,
+      "completion": 4,
+      "prompt": 202
+    },
+    "citation": null,
+    "question": "What is the ferry captain's name?",
+    "gold": null,
+    "ranking": [
+      "Studio:7",
+      "Studio:10",
+      "Garden:9",
+      "Garden:3",
+      "Studio:9"
+    ],
+    "repeat": false
+  },
+  {
+    "answer": "Les documents accessibles ne contiennent pas assez d'informations pour répondre.",
+    "provider": "none",
+    "ms": 1836.96,
+    "tokens": {
+      "embedding": 13,
+      "completion": 4,
+      "prompt": 215
+    },
+    "citation": null,
+    "question": "Quel est le numéro de téléphone du jardin ?",
+    "gold": null,
+    "ranking": [
+      "Studio:10",
+      "Studio:5",
+      "Garden:3",
+      "Studio:7",
+      "Garden:1"
+    ],
+    "repeat": false
+  },
+  {
+    "answer": "I couldn't find enough evidence in the accessible documents.",
+    "provider": "none",
+    "ms": 1719.72,
+    "tokens": {
+      "embedding": 13,
+      "completion": 4,
+      "prompt": 210
+    },
+    "citation": null,
+    "question": "How many recordings are in the private archive?",
+    "gold": null,
+    "ranking": [
+      "Garden:4",
+      "Studio:10",
+      "Studio:7",
+      "Garden:10",
+      "Garden:6"
+    ],
+    "repeat": false
+  },
+  {
+    "answer": "Les documents accessibles ne contiennent pas assez d'informations pour répondre.",
+    "provider": "none",
+    "ms": 2082.58,
+    "tokens": {
+      "embedding": 12,
+      "completion": 4,
+      "prompt": 227
+    },
+    "citation": null,
+    "question": "À quelle heure part le dernier ferry ?",
+    "gold": "Transport:1",
+    "ranking": [
+      "Studio:3",
+      "Garden:4",
+      "Garden:1",
+      "Studio:7",
+      "Studio:10"
+    ],
+    "repeat": true
+  },
+  {
+    "answer": "لم أجد في المستندات المتاحة معلومات كافية للإجابة.",
+    "provider": "none",
+    "ms": 1647.75,
+    "tokens": {
+      "embedding": 12,
+      "completion": 4,
+      "prompt": 224
+    },
+    "citation": null,
+    "question": "كم سعر تذكرة القطار لعطلة نهاية الأسبوع؟",
+    "gold": "Transport:2",
+    "ranking": [
+      "Studio:2",
+      "Studio:7",
+      "Studio:10",
+      "Garden:1",
+      "Garden:9"
+    ],
+    "repeat": true
+  },
+  {
+    "answer": "I couldn't find enough evidence in the accessible documents.",
+    "provider": "none",
+    "ms": 1788.14,
+    "tokens": {
+      "embedding": 12,
+      "completion": 4,
+      "prompt": 226
+    },
+    "citation": null,
+    "question": "How many bags can a passenger check?",
+    "gold": "Transport:3",
+    "ranking": [
+      "Studio:1",
+      "Studio:3",
+      "Studio:7",
+      "Transport:7",
+      "Studio:10"
+    ],
+    "repeat": true
+  }
+]

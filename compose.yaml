@@ -43,8 +43,18 @@ services:
     command: ["-m","/models/embed.gguf","--host","0.0.0.0","--embedding","--pooling","mean","-t","3","-c","512","-ub","512","-np","1"]
 
   multilingual:
-    <<: *inference
-    command: ["-m","/models/multilingual.gguf","--host","0.0.0.0","--embedding","--pooling","mean","-t","3","-c","512","-ub","512","-np","1"]
+    build: ./encoder
+    volumes:
+      - weights:/models:ro
+    depends_on:
+      model-setup:
+        condition: service_completed_successfully
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8080/health',timeout=3)"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
 
   writer:
     <<: *inference

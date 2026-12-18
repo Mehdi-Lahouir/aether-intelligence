@@ -20,6 +20,8 @@ services:
     image: aether-intelligence-relay
   indexer:
     image: aether-intelligence-indexer
+  multilingual:
+    image: aether-intelligence-multilingual
   research:
     image: aether-intelligence-research
   migrate:

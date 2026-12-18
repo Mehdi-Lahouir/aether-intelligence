@@ -128,15 +128,15 @@ def reprocess(tenant_id: UUID, workspace_id: UUID, doc: UUID, key: Key, db: DB, 
 def documents(tenant_id: UUID, workspace_id: UUID, db: DB, cursor: UUID | None = None):
     p = check(db, tenant_id, workspace_id)
     rows = db.execute(text(f"""
-        SELECT id,title,owner_id,visibility,requested_id,active_id,
-          (SELECT status FROM ingestions WHERE ingestions.id=documents.requested_id) AS status,
-          (SELECT chunk_count FROM ingestions WHERE ingestions.id=documents.requested_id) AS chunk_count,
-          (SELECT count(*) FROM chunks WHERE ingestion_id=documents.requested_id
-           AND embedding IS NOT NULL) AS embedded_count,
-          (SELECT count(*) FROM chunks WHERE ingestion_id=documents.requested_id
-           AND multilingual IS NOT NULL) AS multilingual_count
-        FROM documents
-        WHERE {WHERE} AND id>:cursor ORDER BY id LIMIT 51
+        SELECT d.id,d.title,d.owner_id,d.visibility,d.requested_id,d.active_id,
+               j.status,j.chunk_count,counts.embedded_count,counts.multilingual_count
+        FROM (SELECT * FROM documents WHERE {WHERE} AND id>:cursor ORDER BY id LIMIT 51) d
+        LEFT JOIN ingestions j ON j.id=d.requested_id
+        CROSS JOIN LATERAL (
+            SELECT count(embedding) AS embedded_count, count(e5_embedding) AS multilingual_count
+            FROM chunks WHERE ingestion_id=d.requested_id
+        ) counts
+        ORDER BY d.id
     """), {**p, "cursor":cursor or UUID(int=0)}).mappings().all()
     return {"items": rows[:50], "next_cursor":rows[49].id if len(rows)>50 else None}
 

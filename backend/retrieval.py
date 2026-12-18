@@ -114,7 +114,7 @@ def retrieve(db, p, body):
                     raise HTTPException(503,"Embedding provider unavailable") from None
                 fallback = True
                 continue
-            column = "multilingual" if multilingual else "embedding"
+            column = "e5_embedding" if multilingual else "embedding"
             sql = base.replace("FROM chunks",f",1-(c.{column} <=> CAST(:v AS vector)) AS metric FROM chunks")
             sql += f" AND c.{column} IS NOT NULL ORDER BY metric DESC,c.id LIMIT 40"
             add(db.execute(text(sql), dict(params,v=json.dumps(vector))).mappings(),"vector")
@@ -144,3 +144,30 @@ def passage(tenant_id: UUID, workspace_id: UUID, chunk_id: UUID, db: DB):
     if not item:
         raise HTTPException(404,"Passage not found")
     return item
+
+
+def wants_overview(task):
+    task = task.casefold()
+    if re.fullmatch(r"(?:.*\b(?:sujet|thème|objet|résumé|topic|subject|summary|overview) (?:de|du|of) (?:ce |cet |this |the )?(?:document|rapport|report|pdf)|what is this (?:document|report|pdf) about|ما موضوع هذا المستند)\s*[?.!؟]*", task):
+        return True
+    return bool(re.search(r"\b(?:internship|stage|placement|التدريب)\b",task)
+                and re.search(r"\b(?:work|job|tasks?|missions?|travaux|accomplishments|responsibilities|مهام|المهام)\b",task)
+                and not re.search(r"\b(?:salary|pay|cost|salaire|rémunération|راتب)\b",task))
+
+
+def overview_page(db,p,doc,task):
+    # Look for a report's own abstract before ranking individual fragments.
+    sql = SOURCE + r"""
+        AND d.active_id=c.ingestion_id AND d.id=:doc
+        AND c.locator ? 'page' AND c.locator->>'offset'='0'
+        AND c.body ~* '^[[:space:]0-9]*(résumé|abstract|executive summary|summary|ملخص)[[:space:]]'
+        ORDER BY c.ordinal LIMIT 3"""
+    for row in db.execute(text(sql),dict(p,doc=doc)).mappings():
+        if re.search(r"\b(?:internship|stage|placement|التدريب)\b",task,re.I) and not re.search(r"\b(?:internship|stage|placement|التدريب)\b",row["text"],re.I):
+            continue
+        parts = db.execute(text(SOURCE + """
+            AND d.active_id=c.ingestion_id AND d.id=:doc
+            AND c.locator->>'page'=:page ORDER BY c.ordinal LIMIT 4"""),
+            dict(p,doc=doc,page=str(row["locator"]["page"]))).mappings()
+        return [str(r["chunk_id"]) for r in parts if providers.usable_evidence(r["text"])]
+    return []

@@ -7,7 +7,7 @@ function Invoke-Stack {
     if ($LASTEXITCODE) { throw "Compose failed ($LASTEXITCODE)" }
 }
 Invoke-Stack config --quiet
-Invoke-Stack build api web worker relay indexer research migrate tests backup
+Invoke-Stack build api web worker relay indexer research migrate tests backup multilingual
 Invoke-Stack run --rm -T tests
 Invoke-Stack up -d --no-build --pull never
 Invoke-Stack exec -T prometheus promtool check config /etc/prometheus/prometheus.yml

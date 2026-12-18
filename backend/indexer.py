@@ -10,7 +10,7 @@ from providers import embed
 
 
 def index_one(multilingual=False):
-    column = "multilingual" if multilingual else "embedding"
+    column = "e5_embedding" if multilingual else "embedding"
     with engine.begin() as db:
         item = db.execute(text(f"""
             SELECT c.id,c.body FROM chunks c JOIN documents d

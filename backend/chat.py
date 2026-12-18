@@ -9,8 +9,10 @@ from sqlalchemy import text
 
 import providers
 import answers
+import outline
+from inference_cache import authorized
 from access import DB
-from retrieval import PREFIX, Filters, Search, retrieve, sources, terms
+from retrieval import PREFIX, Filters, Search, retrieve, sources, terms, overview_page, wants_overview
 from workspace import check
 
 
@@ -35,9 +37,10 @@ class Question(BaseModel):
 def thread(db, t, w, tid):
     p = check(db,t,w)
     p["tid"] = tid
-    if not db.scalar(text("""
-        SELECT 1 FROM threads WHERE tenant_id=:t AND workspace_id=:w AND id=:tid
-    """),p):
+    p["owner"] = db.scalar(text("""
+        SELECT owner_id FROM threads WHERE tenant_id=:t AND workspace_id=:w AND id=:tid
+    """),p)
+    if not p["owner"]:
         raise HTTPException(404,"Thread not found")
     return p
 
@@ -117,6 +120,15 @@ def respond(body, rows, tenant, lang):
             return rows[0], "vector", None
     try:
         index = answers.select(body.question,rows)
+        # Distractors can mask a cross-language match. Require a second,
+        # explicit selection before using the best passage on its own.
+        if not index and body.mode == "explain" and len(rows)>1:
+            index = answers.select(body.question,rows[:1])
+        if not index and body.mode == "explain":
+            focused = answers.focus(body.question,rows[0])
+            if focused:
+                rows = [focused]
+                index = 1
     except providers.ModelUnavailable:
         words = set(terms(body.question))
         for row in rows:
@@ -135,6 +147,56 @@ def respond(body, rows, tenant, lang):
         except providers.ModelUnavailable:
             pass
     return picked, "qwen-quote", None
+
+
+def checked_sources(db, p, ids):
+    rows = sources(db,p,ids,active=True)
+    if len(rows)!=len(ids):
+        raise HTTPException(409,"Sources changed. Retry the question.")
+    return rows
+
+
+def document_answer(db,p,body,lang):
+    """Keep structural answers limited to the caller's single selected PDF."""
+    doc = body.filters.document_id
+    if not doc or body.filters.format not in (None,"pdf") or body.provider!="local":
+        return None
+    if body.mode=="explain" and (outline.ORDER.search(outline.normalize(body.question))
+                                 or not wants_overview(body.question)):
+        hit = outline.navigate(db,p,doc,body.question)
+        if hit:
+            kind, items, ids = hit
+            current = checked_sources(db,p,ids)
+            if kind!="section":
+                return ids,outline.describe(kind,items,lang),"outline"
+            try:
+                # The heading is a search hint, never itself proof of a fact.
+                with authorized(p,ids):
+                    answer = answers.explain(body.question,current[ids[0]]["text"],lang)
+                if answer:
+                    return ids,answer,"qwen-explain"
+            except providers.ModelUnavailable:
+                pass
+    if not wants_overview(body.question):
+        return None
+    ids = [UUID(key) for key in overview_page(db,p,doc,body.question)]
+    if not ids:
+        return None
+    current = checked_sources(db,p,ids)
+    passage = ""
+    for key in ids:
+        row = current[key]
+        overlap = max(0,len(passage)-row["locator"]["offset"])
+        passage += row["text"][overlap:]
+    if body.mode=="explain":
+        try:
+            with authorized(p,ids):
+                answer = answers.explain(body.question,passage,lang)
+            if answer:
+                return ids,answer,"qwen-explain"
+        except providers.ModelUnavailable:
+            pass
+    return ids,passage,"overview-quote"
 
 
 def events(answer, references, mid, provider):
@@ -160,17 +222,19 @@ def ask(tenant_id: UUID, workspace_id: UUID, tid: UUID, body: Question, db: DB):
     multilingual = body.mode == "explain"
     search = Search(query=body.question,limit=5,filters=body.filters,
                     mode="multilingual" if multilingual else "hybrid")
-    found = retrieve(db,p,search)["items"]
-    candidates = answers.candidates(body.question,found,multilingual)
-    ids = [r["chunk_id"] for r in candidates]
-    current = sources(db,p,ids,active=True)
-    if len(current)!=len(ids):
-        raise HTTPException(409,"Sources changed. Retry the question.")
-    picked, provider, generated = respond(body,candidates,tenant_id,lang)
-    latest = sources(db,p,ids,active=True)
-    if len(latest)!=len(ids):
-        raise HTTPException(409,"Sources changed. Retry the question.")
-    cited = [picked["chunk_id"]] if picked else []
+    result = document_answer(db,p,body,lang)
+    if result:
+        ids,generated,provider = result
+        cited = ids
+    else:
+        found = retrieve(db,p,search)["items"]
+        candidates = answers.candidates(body.question,found,multilingual)
+        ids = [r["chunk_id"] for r in candidates]
+        # retrieve() rechecks active visibility before returning candidates.
+        with authorized(p,ids):
+            picked, provider, generated = respond(body,candidates,tenant_id,lang)
+        cited = [picked["chunk_id"]] if picked else []
+    latest = checked_sources(db,p,ids)
     answer = (generated or latest[cited[0]]["text"]) if cited else answers.EMPTY[lang]
     mid = uuid4()
     db.execute(text("""

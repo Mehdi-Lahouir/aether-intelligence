@@ -13,7 +13,7 @@ from sqlalchemy import text
 import providers
 from database import engine
 from research import permitted
-from retrieval import Filters, Search, retrieve, sources, terms
+from retrieval import overview_page, wants_overview, Filters, Search, retrieve, sources, terms
 
 
 class State(TypedDict, total=False):
@@ -27,6 +27,7 @@ class State(TypedDict, total=False):
     revision: int
     calls: int
     trace: list[str]
+    overview: bool
 
 
 class StopRun(Exception):
@@ -42,6 +43,11 @@ def planner(task):
 
 
 def researcher(state, db, p, job):
+    if len(job.document_ids)==1 and len(state["queries"])==1 and wants_overview(job.task):
+        page = overview_page(db,p,job.document_ids[0],job.task)
+        if page:
+            return {"matches":{state["queries"][0]:page},"evidence":page,
+                    "overview":True,"stage":"analyst"}
     ids = []
     matches = {query:[] for query in state["queries"]}
     for doc in job.document_ids or [None]:
@@ -60,6 +66,8 @@ def researcher(state, db, p, job):
 
 
 def analyst(state, evidence, job):
+    if state.get("overview"):
+        return {"selected":state["evidence"],"calls":0,"stage":"writer"}
     groups = {}
     for key in state["evidence"]:
         row = evidence[key]
@@ -88,7 +96,8 @@ def compose(job, evidence, selected, gaps=()):
     for i, key in enumerate(selected,1):
         row = evidence[key]
         lines.append(f"[{i}] {row['title']}\n" + "\n".join("> "+s for s in row["text"].splitlines()))
-    if len(selected)>1:
+    covered = {evidence[k].get("document_id",k) for k in selected}
+    if len(covered)>1:
         lines.append("## Comparison")
         quotes = [evidence[k]["text"] for k in selected]
         if len(set(quotes)) == 1:
@@ -116,10 +125,10 @@ def compose(job, evidence, selected, gaps=()):
     if not selected:
         lines.append("No relevant passage was found in the accessible documents.")
     if job.document_ids:
-        missing = len(job.document_ids)-len(selected)
+        missing = len(job.document_ids)-len(covered)
         if missing:
             lines.append(f"Evidence missing for {missing} requested document(s).")
-    if len(selected)<2 and re.search(r"compare|contrast|versus|\bvs\b",job.task,re.I):
+    if len(covered)<2 and re.search(r"compare|contrast|versus|\bvs\b",job.task,re.I):
         lines.append("A comparison requires evidence from at least two documents.")
     for query in gaps:
         lines.append(f"No cited passage covers the requested topic '{query}'.")
